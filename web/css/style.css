@@ -611,7 +611,7 @@ body::after { width: clamp(240px, 30vw, 460px); height: clamp(240px, 30vw, 460px
 
 /* LAPTOP / DESKTOP: input and output sit side by side */
 .io { max-width: none; grid-template-columns: 1fr; gap: clamp(16px, 2.4vw, 28px); }
-@media (min-width: 1000px) {
+@media (min-width: 820px) {
   .io { grid-template-columns: 1fr 1fr; align-items: stretch; }
   .glass .editor-wrap, .glass .doc { min-height: 300px; }
   .glass #editor { min-height: 300px; }
@@ -667,4 +667,22 @@ body::after { width: clamp(240px, 30vw, 460px); height: clamp(240px, 30vw, 460px
 @media (prefers-contrast: more) {
   :root { --g-border: rgba(255,255,255,.4); }
   .glass, .fcard, .step, .stat, .explorer, .arch { background: rgba(18,20,32,.9); }
+}
+
+
+/* ---------- Levenshtein explorer: stack on phones, table scrolls inside its own box ---------- */
+@media (max-width: 640px) {
+  .explorer-head { gap: 14px; }
+  .explorer h3 { font-size: 18px; }
+  .lev-out { flex-direction: column; align-items: stretch; gap: 14px; }
+  .lev-result { min-width: 0; width: 100%; display: flex; align-items: center; gap: 14px; }
+  .lev-result small { margin-top: 0; max-width: none; }
+  .lev-table-wrap { flex: none; width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .lev-table { border-spacing: 3px; margin-inline: auto; }
+  .lev-table td, .lev-table th { width: 30px; height: 30px; font-size: 12.5px; border-radius: 7px; }
+  .lev-examples button { font-size: 12px; padding: 5px 10px; }
+}
+@media (max-width: 380px) {
+  .explorer-form input { flex: 1 1 100%; width: 100%; }
+  .explorer-form > .ic { display: none; }
 }
