@@ -475,3 +475,196 @@ h2 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.12; letter-spacing: -.0
   .glass > footer { padding: 10px 14px; }
   .ghost { font-size: 15px; padding: 8px 10px; }
 }
+
+
+/* ==========================================================================
+   LIQUID GLASS  +  FLUID RESPONSIVE LAYER
+   Translucent, blurred, light-catching surfaces floating over colourful orbs.
+   Scales from phones (~320px) through tablets to wide laptops / desktops.
+   ========================================================================== */
+
+:root {
+  --g-fill: linear-gradient(135deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.045) 46%, rgba(255,255,255,.09) 100%);
+  --g-fill-soft: linear-gradient(135deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 50%, rgba(255,255,255,.06) 100%);
+  --g-border: rgba(255,255,255,.17);
+  --g-blur: blur(22px) saturate(180%);
+  --g-shadow:
+    0 24px 60px -26px rgba(0,0,0,.7),
+    inset 0 1px 0 rgba(255,255,255,.30),
+    inset 0 -1px 0 rgba(255,255,255,.05),
+    inset 1px 0 0 rgba(255,255,255,.09),
+    inset -1px 0 0 rgba(255,255,255,.04);
+  --pad: clamp(16px, 2.4vw, 26px);
+  --gutter: clamp(16px, 4.5vw, 48px);
+}
+
+/* ---------- fluid containers & type ---------- */
+.wrap, .nav-inner { width: min(1180px, 100% - var(--gutter) * 2); }
+.hero { padding: clamp(40px, 8vw, 84px) 0 clamp(26px, 4vw, 46px); }
+.hero h1 { font-size: clamp(36px, 6vw + 14px, 78px); }
+.lead { font-size: clamp(15.5px, 1.2vw + 12px, 19px); }
+h2 { font-size: clamp(26px, 3.4vw + 12px, 44px); }
+.section { padding: clamp(56px, 9vw, 96px) 0; }
+.section-head { margin-bottom: clamp(28px, 4vw, 44px); }
+.section-head p { font-size: clamp(15.5px, .6vw + 13px, 17px); }
+.fcard, .step { padding: var(--pad); }
+.explorer, .arch { padding: var(--pad); }
+.fcard h3 { font-size: clamp(16.5px, .5vw + 14px, 18px); }
+.stat { padding: clamp(14px, 1.8vw, 18px); }
+.stat-num { font-size: clamp(26px, 2.2vw + 14px, 34px); }
+.lev-result .big { font-size: clamp(42px, 5vw + 14px, 56px); }
+.lev-table td, .lev-table th { width: clamp(28px, 7vw, 40px); height: clamp(28px, 7vw, 40px); font-size: clamp(12px, 1.6vw + 6px, 14px); }
+.cards, .steps { gap: clamp(12px, 2vw, 18px); }
+
+/* wide screens get a little more room */
+@media (min-width: 1600px) {
+  .wrap, .nav-inner { width: min(1340px, 100% - 96px); }
+  .io { gap: 32px; }
+}
+
+/* ---------- background: colourful orbs for the glass to bend ---------- */
+.glow-a { width: clamp(300px, 42vw, 620px); height: clamp(300px, 42vw, 620px); background: radial-gradient(circle, rgba(139,92,246,.55), transparent 68%); animation: drift-a 22s ease-in-out infinite alternate; }
+.glow-b { width: clamp(320px, 46vw, 680px); height: clamp(320px, 46vw, 680px); background: radial-gradient(circle, rgba(56,189,248,.34), transparent 68%); animation: drift-b 26s ease-in-out infinite alternate; }
+body::before, body::after { content: ""; position: fixed; z-index: -2; pointer-events: none; border-radius: 50%; filter: blur(90px); }
+body::before { width: clamp(260px, 34vw, 520px); height: clamp(260px, 34vw, 520px); left: 12%; top: -8%; background: radial-gradient(circle, rgba(99,102,241,.5), transparent 70%); animation: drift-b 30s ease-in-out infinite alternate-reverse; }
+body::after { width: clamp(240px, 30vw, 460px); height: clamp(240px, 30vw, 460px); right: 18%; bottom: -10%; background: radial-gradient(circle, rgba(236,72,153,.30), transparent 70%); animation: drift-a 28s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(-60px, 50px, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(70px, -40px, 0) scale(1.08); } }
+
+/* ---------- the glass itself ---------- */
+.nav, .glass, .glass.out, .fcard, .step, .stat, .stat.accent, .card, .explorer, .arch, .arch-node,
+.issue, .pop, .toast, .badge, .engine-pill, .btn-secondary, .chip, .lev-examples button, .tool, .engine-warning {
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+}
+.glass, .glass.out, .fcard, .step, .stat, .card, .explorer, .arch {
+  background: var(--g-fill); border: 1px solid var(--g-border); box-shadow: var(--g-shadow);
+}
+.glass, .glass.out { border-radius: clamp(20px, 3vw, 28px); background: var(--g-fill); }
+.fcard, .step { border-radius: clamp(18px, 2.4vw, 22px); }
+.explorer, .arch { border-radius: clamp(20px, 2.8vw, 26px); }
+.stat.accent { background: linear-gradient(150deg, rgba(129,140,248,.36), rgba(139,92,246,.10) 60%, rgba(255,255,255,.06)); border-color: rgba(167,139,250,.4); }
+.step.on { background: linear-gradient(150deg, rgba(129,140,248,.26), rgba(255,255,255,.05)); border-color: rgba(167,139,250,.6); box-shadow: var(--g-shadow), 0 0 40px -10px rgba(129,140,248,.6); }
+.arch-node, .issue { background: var(--g-fill-soft); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+.arch-node.n2 { background: linear-gradient(135deg, rgba(129,140,248,.28), rgba(255,255,255,.05)); }
+.arch-group { background: rgba(99,102,241,.07); }
+.arch-link span { background: rgba(20,22,34,.7); }
+
+/* specular sheen: a soft highlight that sweeps the top-left of each pane */
+.glass, .fcard, .explorer, .arch { position: relative; isolation: isolate; }
+.glass::after, .fcard::after, .explorer::after, .arch::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,.17), transparent 55%),
+    radial-gradient(90% 60% at 100% 100%, rgba(167,139,250,.14), transparent 60%);
+}
+.fcard:hover { background: var(--g-fill); border-color: rgba(196,181,253,.5); box-shadow: var(--g-shadow), 0 28px 60px -24px rgba(124,92,246,.6); }
+.ficon { background: linear-gradient(145deg, rgba(129,140,248,.4), rgba(255,255,255,.08)); border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+
+/* Input / Output cards: glass, with calmer inner bars */
+.glass > header, .glass > footer { background: rgba(255,255,255,.045); border-color: rgba(255,255,255,.1); }
+.glass .backdrop { color: #f1f2f9; }
+.glass .doc { color: #f1f2f9; }
+
+/* floating glass navigation bar */
+.nav {
+  top: max(10px, env(safe-area-inset-top)); margin: 10px auto 0;
+  width: min(1180px, 100% - var(--gutter) * 2);
+  border: 1px solid var(--g-border); border-radius: 22px;
+  background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04) 55%, rgba(255,255,255,.08));
+  box-shadow: 0 18px 50px -24px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.3), inset 0 -1px 0 rgba(255,255,255,.05);
+}
+.nav-inner { width: 100%; height: clamp(54px, 6vw, 62px); padding-inline: clamp(12px, 2vw, 20px); gap: clamp(12px, 2.4vw, 30px); }
+.nav-links a.active { background: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+.nav-toggle { background: rgba(255,255,255,.08); border-color: var(--g-border); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+@media (min-width: 1600px) { .nav { width: min(1340px, 100% - 96px); } }
+
+/* buttons: glossy "liquid" pills */
+.btn { border-radius: 14px; }
+.btn-primary {
+  background: linear-gradient(180deg, rgba(129,140,248,.95) 0%, rgba(99,102,241,.85) 55%, rgba(124,92,246,.9) 100%);
+  border-color: rgba(255,255,255,.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -8px 14px -8px rgba(60,40,160,.55), 0 10px 30px -10px rgba(99,102,241,.9);
+}
+.btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -8px 14px -8px rgba(60,40,160,.5), 0 16px 40px -10px rgba(139,92,246,1); }
+.btn-secondary { background: var(--g-fill); border-color: var(--g-border); box-shadow: inset 0 1px 0 rgba(255,255,255,.28); }
+.btn-secondary:hover { background: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.08)); }
+.ghost { border-radius: 14px; }
+.ghost:hover { background: rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+.badge, .engine-pill { background: var(--g-fill); border-color: var(--g-border); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+.chip, .lev-examples button { background: var(--g-fill-soft); border-color: rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.chips-row span { background: rgba(129,140,248,.16); border-color: rgba(196,181,253,.35); }
+.lev-table td { background: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.explorer-form input { background: rgba(0,0,0,.28); border-color: var(--g-border); box-shadow: inset 0 2px 6px rgba(0,0,0,.25); }
+.step code { background: rgba(0,0,0,.3); }
+
+/* popover + toasts float above everything as glass too */
+.pop { background: linear-gradient(135deg, rgba(40,43,64,.78), rgba(22,24,38,.78)); border-color: var(--g-border); box-shadow: 0 30px 70px -16px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.28); }
+.toast { background: linear-gradient(135deg, rgba(60,64,96,.7), rgba(28,30,46,.7)); border-color: var(--g-border); box-shadow: 0 16px 44px -12px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.25); }
+.footer { background: linear-gradient(180deg, rgba(255,255,255,.04), transparent); border-top-color: rgba(255,255,255,.12); padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+
+/* browsers without backdrop-filter: fall back to solid-ish panels */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav, .glass, .glass.out, .fcard, .step, .stat, .card, .explorer, .arch, .pop, .toast { background: rgba(20,22,34,.92); }
+}
+
+/* ---------- layout by device ---------- */
+
+/* LAPTOP / DESKTOP: input and output sit side by side */
+.io { max-width: none; grid-template-columns: 1fr; gap: clamp(16px, 2.4vw, 28px); }
+@media (min-width: 1000px) {
+  .io { grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .glass .editor-wrap, .glass .doc { min-height: 300px; }
+  .glass #editor { min-height: 300px; }
+}
+
+/* TABLET: slimmer chrome, menu collapses into a glass sheet */
+@media (max-width: 860px) {
+  .nav-links {
+    top: calc(100% + 8px); left: 0; right: 0; padding: 10px;
+    border: 1px solid var(--g-border); border-radius: 20px;
+    background: linear-gradient(135deg, rgba(46,50,78,.985), rgba(20,22,36,.985));
+    box-shadow: 0 24px 60px -16px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .nav-links a { border-radius: 12px; }
+}
+
+/* PHONE */
+@media (max-width: 640px) {
+  :root { --gutter: 14px; }
+  .hero-cta { width: 100%; }
+  .hero-cta .btn { flex: 1 1 100%; }
+  .trust { gap: 6px 16px; font-size: 13px; }
+  .glass > header { padding: 14px 18px; }
+  .glass > footer { padding: 10px 14px; }
+  .glass .editor-wrap, .glass .doc, .glass #editor { min-height: 190px; }
+  .foot-actions { width: 100%; }
+  .foot-actions .ghost { flex: 1; justify-content: center; }
+  .explorer-form { width: 100%; }
+  .explorer-form input { width: calc(50% - 24px); flex: 1 1 110px; font-size: 16px; }
+  .explorer-form .btn { width: 100%; }
+  .issues { grid-template-columns: 1fr; }
+  .toasts { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  /* lighter blur keeps scrolling smooth on phones */
+  :root { --g-blur: blur(14px) saturate(170%); }
+  .pop { width: min(288px, 100vw - 28px); }
+}
+@media (max-width: 380px) {
+  .btn-lg { padding: 12px 16px; font-size: 15px; }
+  .nav-inner { gap: 8px; }
+  .logo span { font-size: 16px; }
+}
+
+/* touch screens: comfortable tap targets */
+@media (pointer: coarse) {
+  .btn, .ghost, .tool, .chip, .nav-toggle, .lev-examples button, .pop-foot button { min-height: 44px; }
+  .nav-links a { min-height: 44px; display: flex; align-items: center; }
+}
+
+/* motion & contrast preferences */
+@media (prefers-reduced-motion: reduce) {
+  .glow-a, .glow-b, body::before, body::after { animation: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --g-border: rgba(255,255,255,.4); }
+  .glass, .fcard, .step, .stat, .explorer, .arch { background: rgba(18,20,32,.9); }
+}
