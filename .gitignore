@@ -1,0 +1,5 @@
+spellcheck
+spellcheck.exe
+user_words.txt
+*.o
+.DS_Store

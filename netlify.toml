@@ -1,0 +1,14 @@
+# Netlify settings: the website is the "web" folder (static files + engine.wasm).
+# No build command is needed because web/engine.wasm is already compiled.
+[build]
+  publish = "web"
+
+[[headers]]
+  for = "/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"

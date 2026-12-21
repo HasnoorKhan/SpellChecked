@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpellCheck – Write Better. Spell Smarter.</title>
+  <meta name="description" content="SpellCheck is a fast, private spell checker whose engine is written in C. Paste your text, see every mistake, and fix it in one click. No login needed.">
+  <meta name="theme-color" content="#07080d">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ icon sprite ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4M5 17v4M3 19h4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-filecheck" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V4.5M9 7h7"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+  <symbol id="i-case" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/><path d="m13 12 6 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+</svg>
+
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow glow-a" aria-hidden="true"></div>
+<div class="bg-glow glow-b" aria-hidden="true"></div>
+
+<!-- ============ navigation ============ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#home" class="logo" aria-label="SpellCheck home">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="url(#logoGrad)"/>
+        <path d="M9 16.5l4.6 4.6L23 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>SpellCheck</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#features" data-nav="features">Features</a>
+      <a href="#how" data-nav="how">How It Works</a>
+      <a href="#about" data-nav="about">About</a>
+    </nav>
+
+    <a href="#checker" class="btn btn-primary btn-sm nav-cta">Check Spelling</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg class="ic"><use href="#i-menu"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ hero ============ -->
+<section class="hero" id="home">
+  <div class="wrap hero-inner">
+    <div class="badge anim-up" style="--d:0ms">
+      <svg class="ic"><use href="#i-sparkles"/></svg>
+      <span>v1.0 — Spell-checking engine written in C</span>
+    </div>
+    <h1 class="anim-up" style="--d:80ms">
+      Write Better.<br>
+      <span class="grad">Spell Smarter.</span>
+    </h1>
+    <p class="lead anim-up" style="--d:160ms">
+      A fast, private spell checker powered by a hand-written C engine.
+      Paste your text, spot every mistake instantly, and fix it with one click.
+    </p>
+    <div class="hero-cta anim-up" style="--d:240ms">
+      <a href="#checker" class="btn btn-primary btn-lg">Start Checking
+        <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a href="#how" class="btn btn-secondary btn-lg">
+        <svg class="ic"><use href="#i-cpu"/></svg> See How It Works</a>
+    </div>
+    <ul class="trust anim-up" style="--d:320ms">
+      <li><svg class="ic"><use href="#i-check"/></svg> No login or sign-up</li>
+      <li><svg class="ic"><use href="#i-check"/></svg> No paid APIs</li>
+      <li><svg class="ic"><use href="#i-check"/></svg> Your text stays on your machine</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ checker: Input / Output ============ -->
+<section class="checker-section" id="checker">
+  <div class="wrap">
+    <div class="engine-warning" id="engineWarning" hidden>
+      <svg class="ic"><use href="#i-alert"/></svg>
+      <div>
+        <strong>The C engine couldn't be loaded.</strong>
+        Running locally? Start <code>spellcheck.exe</code> (or <code>./spellcheck</code>) and open
+        <a href="http://localhost:8080">http://localhost:8080</a>.
+        Hosted? Make sure <code>engine.wasm</code> and <code>dictionary.txt</code> were uploaded next to <code>index.html</code>.
+      </div>
+    </div>
+
+    <div class="engine-line">
+      <div class="engine-pill" id="enginePill" data-state="wait" title="Status of the C engine">
+        <span class="pulse"></span><span id="engineText">Connecting…</span>
+      </div>
+    </div>
+
+    <div class="io anim-up" style="--d:400ms">
+      <article class="glass">
+        <header>Input</header>
+        <div class="editor-wrap" id="editorWrap">
+          <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+          <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"
+                    placeholder="Enter your words or sentences."
+                    aria-label="Text to spell-check"></textarea>
+        </div>
+        <footer>
+          <div class="meta"><span><b id="wordCount">0</b> words</span><i></i><span><b id="charCount">0</b> chars</span></div>
+          <div class="foot-actions">
+            <button class="ghost" id="clearBtn"><svg class="ic"><use href="#i-eraser"/></svg> Clear Text</button>
+            <button class="ghost strong" id="checkBtn" title="Ctrl + Enter"><svg class="ic"><use href="#i-check"/></svg><span id="checkLabel">Check Spelling</span></button>
+          </div>
+        </footer>
+      </article>
+
+      <article class="glass out">
+        <header>Output</header>
+        <div class="doc" id="fixedDoc" data-empty="Corrected text will appear here after you click &quot;Check Spelling&quot;."></div>
+        <footer>
+          <div class="meta"><span><b id="wrongCount">0</b> Wrong</span><i></i><span><b id="rightCount">0</b> Right</span><i></i><span><b id="totalCount">0</b> Total</span></div>
+          <div class="foot-actions">
+            <button class="ghost strong" id="copyBtn"><svg class="ic"><use href="#i-copy"/></svg> Copy Sentence</button>
+          </div>
+        </footer>
+      </article>
+    </div>
+    <p class="hint" id="hint">Tip: press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to check</p>
+  </div>
+</section>
+
+<!-- ============ results ============ -->
+<section class="dash" id="results" hidden>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Results dashboard</span>
+      <h2>Here's how your text did</h2>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><svg class="ic"><use href="#i-hash"/></svg><div class="stat-num" id="stWords">0</div><div class="stat-label">Words checked</div></div>
+      <div class="stat bad"><svg class="ic"><use href="#i-alert"/></svg><div class="stat-num" id="stErrors">0</div><div class="stat-label">Spelling mistakes</div></div>
+      <div class="stat good"><svg class="ic"><use href="#i-check"/></svg><div class="stat-num" id="stCorrect">0</div><div class="stat-label">Correct words</div></div>
+      <div class="stat"><svg class="ic"><use href="#i-percent"/></svg><div class="stat-num"><span id="stAccuracy">0</span>%</div><div class="stat-label">Accuracy</div>
+        <div class="bar"><i id="stBar"></i></div></div>
+      <div class="stat accent"><svg class="ic"><use href="#i-sparkles"/></svg><div class="stat-num" id="stFixed">0</div><div class="stat-label">Corrections made</div></div>
+    </div>
+    <p class="engine-note"><svg class="ic"><use href="#i-clock"/></svg> <span id="engineNote"></span></p>
+
+    <div class="issues-head">
+      <h3 id="issuesTitle">Issues</h3>
+      <button class="fix-all" id="fixAllBtn" disabled><svg class="ic"><use href="#i-sparkles"/></svg> Fix all</button>
+    </div>
+    <div class="issues" id="issues"></div>
+  </div>
+</section>
+
+<!-- ============ features ============ -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Features</span>
+      <h2>Everything you need to <span class="grad">catch a typo</span></h2>
+      <p>Built from scratch in C, with nothing hard-coded — every verdict and every suggestion comes from the engine you can read in this project.</p>
+    </div>
+
+    <div class="cards">
+      <article class="fcard reveal">
+        <div class="ficon"><svg class="ic"><use href="#i-database"/></svg></div>
+        <h3>Dictionary lookup</h3>
+        <p>Over 85,000 words are read from a plain text file into a hash table, so every word is checked in near-constant time.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon"><svg class="ic"><use href="#i-shuffle"/></svg></div>
+        <h3>Levenshtein suggestions</h3>
+        <p>Up to five replacements are ranked by edit distance, letter position and how common the word is.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon"><svg class="ic"><use href="#i-case"/></svg></div>
+        <h3>Case &amp; punctuation aware</h3>
+        <p>Capitals, ALL CAPS, apostrophes and contractions are handled. Numbers, web links and e-mail addresses are never flagged.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon"><svg class="ic"><use href="#i-pointer"/></svg></div>
+        <h3>One-click fixes</h3>
+        <p>Click a highlighted word to pick a suggestion, ignore it, or add it to your dictionary. Ctrl+Z always works.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon"><svg class="ic"><use href="#i-filecheck"/></svg></div>
+        <h3>Corrected text &amp; stats</h3>
+        <p>Get the whole corrected text to copy or download, plus words checked, mistakes, accuracy and corrections made.</p>
+      </article>
+      <article class="fcard reveal">
+        <div class="ficon"><svg class="ic"><use href="#i-shield"/></svg></div>
+        <h3>Private by design</h3>
+        <p>No account, no cloud API and no tracking. Your text only travels to the C program running on your own computer.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ how it works ============ -->
+<section class="section alt" id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>From typed text to <span class="grad">smart suggestions</span></h2>
+      <p>Six steps happen every time you press <em>Check Spelling</em>.</p>
+    </div>
+
+    <ol class="steps" id="steps">
+      <li class="step reveal"><span class="step-no">1</span><div class="ficon"><svg class="ic"><use href="#i-keyboard"/></svg></div>
+        <h3>User enters text</h3><p>You type or paste into the editor. The browser sends it to the C server.</p>
+        <code>"Writng with confidence"</code></li>
+      <li class="step reveal"><span class="step-no">2</span><div class="ficon"><svg class="ic"><use href="#i-scissors"/></svg></div>
+        <h3>Text is tokenized</h3><p>The engine walks the bytes and splits them into words, ignoring punctuation, numbers and links.</p>
+        <code>["Writng","with","confidence"]</code></li>
+      <li class="step reveal"><span class="step-no">3</span><div class="ficon"><svg class="ic"><use href="#i-database"/></svg></div>
+        <h3>C engine checks the dictionary</h3><p>Each word is lower-cased and looked up in the hash table built from <b>dictionary.txt</b>.</p>
+        <code>lookup("writng") → ✗</code></li>
+      <li class="step reveal"><span class="step-no">4</span><div class="ficon"><svg class="ic"><use href="#i-alert"/></svg></div>
+        <h3>Incorrect words are identified</h3><p>Words that are not found are recorded with their exact position in the text.</p>
+        <code>error @ 0..6</code></li>
+      <li class="step reveal"><span class="step-no">5</span><div class="ficon"><svg class="ic"><use href="#i-shuffle"/></svg></div>
+        <h3>Similar words are generated</h3><p>Levenshtein distance measures how many edits separate the typo from each dictionary word.</p>
+        <code>lev("writng","writing") = 1</code></li>
+      <li class="step reveal"><span class="step-no">6</span><div class="ficon"><svg class="ic"><use href="#i-list"/></svg></div>
+        <h3>Suggestions are displayed</h3><p>The best five come back as JSON and appear under the highlighted word.</p>
+        <code>Writing · Wring · Wrong</code></li>
+    </ol>
+
+    <div class="explorer reveal" id="explorer">
+      <div class="explorer-head">
+        <div>
+          <h3>Try the Levenshtein engine</h3>
+          <p>Type any two words. The table below is computed live by the C program.</p>
+        </div>
+        <form class="explorer-form" id="levForm" autocomplete="off">
+          <input id="levA" value="kitten" maxlength="20" aria-label="First word" spellcheck="false">
+          <svg class="ic"><use href="#i-arrow"/></svg>
+          <input id="levB" value="sitting" maxlength="20" aria-label="Second word" spellcheck="false">
+          <button class="btn btn-primary btn-sm" type="submit">Calculate</button>
+        </form>
+      </div>
+      <div class="lev-examples" id="levExamples">
+        <button type="button" data-a="kitten" data-b="sitting">kitten → sitting</button>
+        <button type="button" data-a="writng" data-b="writing">writng → writing</button>
+        <button type="button" data-a="recieve" data-b="receive">recieve → receive</button>
+        <button type="button" data-a="saturday" data-b="sunday">saturday → sunday</button>
+      </div>
+      <div class="lev-out">
+        <div class="lev-result" id="levResult"></div>
+        <div class="lev-table-wrap"><table class="lev-table" id="levTable" aria-label="Levenshtein distance table"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ about ============ -->
+<section class="section" id="about">
+  <div class="wrap about">
+    <div class="about-copy reveal">
+      <span class="eyebrow">About</span>
+      <h2>A spell checker, built the <span class="grad">C way</span></h2>
+      <p><b>SpellCheck</b> shows how a real, useful tool can be built with core C programming: file handling, arrays, structures, pointers, functions and algorithms.</p>
+      <p>The spell-checking engine is plain C. The same program also acts as a small web server, so the website talks directly to compiled C code — JavaScript only draws the interface and shows the results.</p>
+      <ul class="ticks">
+        <li><svg class="ic"><use href="#i-check"/></svg> Dictionary loaded from <b>dictionary.txt</b> with file handling</li>
+        <li><svg class="ic"><use href="#i-check"/></svg> Dynamic arrays of structures and a pointer-based hash table</li>
+        <li><svg class="ic"><use href="#i-check"/></svg> Levenshtein dynamic programming for suggestions</li>
+        <li><svg class="ic"><use href="#i-check"/></svg> Modular code: main, spell_checker, dictionary, suggestion</li>
+      </ul>
+      <div class="chips-row">
+        <span>C (C11)</span><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Sockets / HTTP</span><span>JSON</span>
+      </div>
+    </div>
+
+    <div class="arch reveal" aria-label="Architecture diagram">
+      <div class="arch-node n1"><svg class="ic"><use href="#i-globe"/></svg><div><b>Browser</b><small>HTML · CSS · JavaScript</small></div></div>
+      <div class="arch-link"><span>HTTP / JSON</span></div>
+      <div class="arch-node n2"><svg class="ic"><use href="#i-terminal"/></svg><div><b>main.c</b><small>Web server &amp; routing</small></div></div>
+      <div class="arch-link"><span>function calls</span></div>
+      <div class="arch-group">
+        <div class="arch-node n3"><svg class="ic"><use href="#i-scissors"/></svg><div><b>spell_checker.c</b><small>Tokenise · detect · correct</small></div></div>
+        <div class="arch-node n3"><svg class="ic"><use href="#i-shuffle"/></svg><div><b>suggestion.c</b><small>Levenshtein · ranking</small></div></div>
+        <div class="arch-node n3"><svg class="ic"><use href="#i-database"/></svg><div><b>dictionary.c</b><small>Load · hash table · lookup</small></div></div>
+      </div>
+      <div class="arch-link"><span>fopen / fgets</span></div>
+      <div class="arch-node n4"><svg class="ic"><use href="#i-book"/></svg><div><b>dictionary.txt</b><small>85,000+ words</small></div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a href="#home" class="logo">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#logoGrad)"/><path d="M9 16.5l4.6 4.6L23 11.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>SpellCheck</span>
+    </a>
+    <p>Spell checking engine written in C</p>
+    <nav aria-label="Footer">
+      <a href="#features">Features</a><a href="#how">How It Works</a><a href="#about">About</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- suggestion popover (opened by clicking a highlighted word) -->
+<div class="pop" id="pop" role="dialog" aria-label="Spelling suggestions" hidden>
+  <div class="pop-head"><span class="pop-word" id="popWord"></span><button class="pop-x" id="popClose" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="pop-chips" id="popChips"></div>
+  <div class="pop-foot">
+    <button id="popIgnore">Ignore</button>
+    <button id="popAdd">Add to dictionary</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
