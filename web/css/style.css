@@ -872,3 +872,96 @@ html[data-theme="light"] .glass::after, html[data-theme="light"] .fcard::after, 
 /* polish */
 .footer .logo { color: var(--text); }
 @media (max-width: 860px) { .nav-links { align-items: stretch; } }
+
+
+/* ==========================================================================
+   SPACING POLISH
+   ========================================================================== */
+.hint:empty { display: none; }
+.checker-section .hint { margin: 16px 4px 0; }
+.hero { padding: clamp(28px, 5vw, 56px) 0 clamp(22px, 3.5vw, 36px); }
+.checker-section { padding: 0 0 clamp(8px, 2vw, 24px); }
+.engine-line { margin-bottom: 16px; }
+.engine-warning { margin-bottom: 14px; }
+.dash { padding: clamp(16px, 3vw, 28px) 0 clamp(48px, 7vw, 80px); }
+#features.section { padding-top: clamp(48px, 7vw, 80px); }
+#about.section { padding-bottom: clamp(28px, 4vw, 48px); }
+.trust { margin-top: clamp(18px, 2.4vw, 26px); }
+.lead { margin-top: clamp(16px, 2vw, 22px); }
+
+/* ==========================================================================
+   LIGHT THEME  ->  LIQUID GLASS
+   Clear, frosted panes (not milky white) floating over soft colour, with a
+   bright specular rim, an inner glow for thickness and a faint rainbow edge.
+   ========================================================================== */
+html[data-theme="light"] {
+  --g-blur: blur(26px) saturate(200%) brightness(1.04);
+  --g-fill: linear-gradient(135deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.22) 45%, rgba(255,255,255,.40) 100%);
+  --g-fill-soft: linear-gradient(135deg, rgba(255,255,255,.50), rgba(255,255,255,.18) 55%, rgba(255,255,255,.34));
+  --g-border: rgba(255,255,255,.85);
+  --g-shadow:
+    0 0 0 1px rgba(90,80,190,.10),
+    0 26px 56px -26px rgba(70,60,170,.42),
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 1.5px 0 0 rgba(255,255,255,.7),
+    inset 0 -1.5px 0 rgba(120,100,230,.16),
+    inset -1.5px 0 0 rgba(236,130,200,.14),
+    inset 0 0 26px -8px rgba(255,255,255,.75);
+}
+@media (max-width: 640px) { html[data-theme="light"] { --g-blur: blur(16px) saturate(190%) brightness(1.04); } }
+
+/* colourful, fixed backdrop so the glass has something to bend */
+html[data-theme="light"] body {
+  background:
+    radial-gradient(55% 48% at 10% 6%,  rgba(196,181,253,.80), transparent 62%),
+    radial-gradient(48% 44% at 92% 16%, rgba(125,211,252,.70), transparent 62%),
+    radial-gradient(52% 48% at 82% 96%, rgba(249,168,212,.65), transparent 62%),
+    radial-gradient(44% 44% at 6% 88%,  rgba(110,231,183,.55), transparent 62%),
+    linear-gradient(180deg, #f7f8ff 0%, #edeffc 100%);
+  background-attachment: fixed;
+}
+html[data-theme="light"] .bg-grid { opacity: .55; }
+html[data-theme="light"] .bg-glow, html[data-theme="light"] body::before, html[data-theme="light"] body::after { opacity: 1; }
+html[data-theme="light"] .glow-a { background: radial-gradient(circle, rgba(167,139,250,.62), transparent 68%); }
+html[data-theme="light"] .glow-b { background: radial-gradient(circle, rgba(56,189,248,.50), transparent 68%); }
+html[data-theme="light"] body::before { background: radial-gradient(circle, rgba(244,114,182,.42), transparent 70%); }
+html[data-theme="light"] body::after { background: radial-gradient(circle, rgba(52,211,153,.38), transparent 70%); }
+
+/* panes: translucent, so the colour behind them shows through */
+html[data-theme="light"] .nav { background: linear-gradient(135deg, rgba(255,255,255,.66), rgba(255,255,255,.28) 55%, rgba(255,255,255,.48)); box-shadow: var(--g-shadow); }
+html[data-theme="light"] .glass > header, html[data-theme="light"] .glass > footer { background: rgba(255,255,255,.28); border-color: rgba(255,255,255,.65); }
+html[data-theme="light"] .glass .editor-wrap, html[data-theme="light"] .glass .doc { background: rgba(255,255,255,.14); }
+html[data-theme="light"] .btn-secondary, html[data-theme="light"] .theme-toggle, html[data-theme="light"] .engine-pill,
+html[data-theme="light"] .chip, html[data-theme="light"] .lev-examples button, html[data-theme="light"] .footer-tags span {
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(120,100,230,.12), 0 6px 16px -8px rgba(70,60,170,.25);
+}
+html[data-theme="light"] .btn-secondary:hover { background: linear-gradient(135deg, rgba(255,255,255,.8), rgba(255,255,255,.45)); }
+html[data-theme="light"] .btn-primary {
+  background: linear-gradient(180deg, rgba(139,148,250,.95) 0%, rgba(99,102,241,.88) 55%, rgba(139,92,246,.92) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.7), inset 0 -8px 14px -8px rgba(60,40,170,.5), 0 12px 28px -10px rgba(99,102,241,.7);
+}
+html[data-theme="light"] .issue, html[data-theme="light"] .arch-node, html[data-theme="light"] .lev-table td {
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 0 10px -4px rgba(255,255,255,.7);
+}
+html[data-theme="light"] .stat.accent { background: linear-gradient(150deg, rgba(129,140,248,.40), rgba(255,255,255,.22)); }
+html[data-theme="light"] .step.on { background: linear-gradient(150deg, rgba(129,140,248,.34), rgba(255,255,255,.22)); box-shadow: var(--g-shadow), 0 0 40px -12px rgba(129,140,248,.7); }
+html[data-theme="light"] .arch-node.n2 { background: linear-gradient(135deg, rgba(129,140,248,.38), rgba(255,255,255,.25)); }
+html[data-theme="light"] .arch-link span { background: rgba(255,255,255,.75); }
+html[data-theme="light"] .explorer-form input { background: rgba(255,255,255,.55); }
+html[data-theme="light"] .pop { background: linear-gradient(135deg, rgba(255,255,255,.86), rgba(240,241,255,.78)); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-shadow), 0 30px 60px -16px rgba(60,60,140,.45); }
+html[data-theme="light"] .toast { background: linear-gradient(135deg, rgba(255,255,255,.84), rgba(240,241,255,.74)); box-shadow: var(--g-shadow), 0 16px 40px -12px rgba(60,60,140,.4); }
+
+/* specular sheen: bright top-left glare + faint rainbow at the opposite corner */
+html[data-theme="light"] .glass::after, html[data-theme="light"] .fcard::after, html[data-theme="light"] .explorer::after,
+html[data-theme="light"] .arch::after, html[data-theme="light"] .footer-card::after {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 22%),
+    radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,.75), transparent 55%),
+    radial-gradient(80% 60% at 100% 100%, rgba(244,114,182,.18), rgba(125,211,252,.12) 45%, transparent 70%);
+}
+html[data-theme="light"] .fcard:hover { box-shadow: var(--g-shadow), 0 30px 60px -24px rgba(124,92,246,.5); border-color: rgba(255,255,255,.98); }
+html[data-theme="light"] .footer-card { box-shadow: var(--g-shadow); }
+@media (prefers-contrast: more) {
+  html[data-theme="light"] .glass, html[data-theme="light"] .fcard, html[data-theme="light"] .step, html[data-theme="light"] .stat,
+  html[data-theme="light"] .explorer, html[data-theme="light"] .arch { background: rgba(255,255,255,.96); }
+}

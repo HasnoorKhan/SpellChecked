@@ -229,7 +229,7 @@
     ['wrongCount', 'rightCount', 'totalCount'].forEach((id) => { $('#' + id).textContent = '0'; });
     $('#fixedDoc').innerHTML = '';
     el.issues.classList.remove('stale');
-    showHint('Tip: press Ctrl + Enter to check', false);
+    showHint('', false);
     setBusy(false);
   }
 
