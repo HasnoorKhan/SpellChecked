@@ -430,43 +430,45 @@ h2 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.12; letter-spacing: -.0
   .anim-up, .reveal { opacity: 1; transform: none; }
 }
 
-/* ==== Input / Output cards: minimal frosted glass ==== */
+/* ==== Input / Output cards: dark glass, matching the site theme ==== */
 .engine-line { margin-bottom: 14px; }
 .io { display: grid; gap: 26px; max-width: 920px; }
 .glass {
-  --ink: #12262d; --soft: #5d7279;
+  --ink: var(--text); --soft: var(--muted);
   display: flex; flex-direction: column; overflow: hidden; color: var(--ink);
-  border-radius: 24px; border: 1px solid rgba(255,255,255,.75);
-  background: linear-gradient(120deg, #d6fae6 0%, #f8fffb 34%, #ffffff 55%, #ccfbff 100%);
-  box-shadow: 0 40px 80px -40px rgba(0,0,0,.65), 0 0 60px -20px rgba(110,231,200,.25);
+  border-radius: 24px; border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, #11131c 0%, #0c0e15 100%);
+  box-shadow: 0 40px 100px -50px rgba(99,102,241,.5);
 }
-.glass.out { background: linear-gradient(120deg, #f4fffa 0%, #ffffff 40%, #e6fff4 75%, #d4fcf1 100%); }
-.glass > header { padding: 16px 24px; font-weight: 600; font-size: 15.5px; background: rgba(255,255,255,.55); }
+/* Output card uses the exact same surface as Input so the two always match */
+.glass.out { background: linear-gradient(180deg, #11131c 0%, #0c0e15 100%); }
+.glass > header { padding: 16px 24px; font-weight: 600; font-size: 15.5px; color: var(--text); background: rgba(255,255,255,.03); border-bottom: 1px solid var(--line); }
 .glass .editor-wrap, .glass .doc { min-height: 230px; }
 .glass .backdrop, .glass #editor, .glass .doc {
-  font: 400 15.5px/1.85 var(--mono); color: var(--ink); padding: 20px 24px;
+  font: 400 15.5px/1.85 var(--mono); color: var(--text-2); padding: 20px 24px;
 }
-.glass #editor { color: transparent; caret-color: #0f766e; min-height: 230px; }
-.glass #editor::placeholder, .glass .doc:empty::before { color: #8ba0a6; }
-.glass #editor::selection { background: rgba(20,184,166,.28); color: transparent; }
-.glass .backdrop mark.err { background: rgba(239,68,68,.12); text-decoration-color: #dc2626; }
-.glass .backdrop mark.err.active { background: rgba(239,68,68,.28); }
-.glass .doc { flex: 1; max-height: none; overflow: visible; }
-.glass .doc .fixed { background: rgba(16,185,129,.2); color: #047857; }
-.glass .doc .unfixed { background: rgba(245,158,11,.22); color: #92400e; }
-.glass > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 24px; background: rgba(255,255,255,.55); font-size: 13.5px; color: var(--soft); }
+.glass .backdrop { color: #e8eaf3; }
+.glass #editor { color: transparent; caret-color: #fff; min-height: 230px; }
+.glass #editor::placeholder, .glass .doc:empty::before { color: var(--faint); }
+.glass #editor::selection { background: rgba(99,102,241,.45); color: transparent; }
+.glass .backdrop mark.err { background: rgba(248,113,113,.13); text-decoration-color: #ef4444; }
+.glass .backdrop mark.err.active { background: rgba(248,113,113,.32); }
+.glass .doc { flex: 1; max-height: none; overflow: visible; color: #e8eaf3; }
+.glass .doc .fixed { background: rgba(52,211,153,.14); color: #a7f3d0; }
+.glass .doc .unfixed { background: rgba(251,191,36,.14); color: #fde68a; }
+.glass > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 24px; background: rgba(255,255,255,.03); border-top: 1px solid var(--line); font-size: 13.5px; color: var(--soft); }
 .glass .meta { display: flex; align-items: center; gap: 8px; }
-.glass .meta b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.glass .meta b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .glass .meta i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .6; }
 .foot-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.ghost { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: 500 16px var(--font); transition: background .15s, transform .15s, opacity .15s; }
-.ghost:hover { background: rgba(18,38,45,.07); }
+.ghost { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--text-2); font: 500 16px var(--font); transition: background .15s, transform .15s, opacity .15s; }
+.ghost:hover { background: rgba(255,255,255,.07); color: var(--text); }
 .ghost:active { transform: scale(.98); }
-.ghost.strong { font-weight: 600; }
-.ghost.strong .ic { color: #0f766e; }
+.ghost.strong { font-weight: 600; color: var(--text); }
+.ghost.strong .ic { color: var(--lav); }
 .ghost[disabled] { opacity: .6; cursor: progress; }
-.ghost:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
-.ghost .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(15,118,110,.25); border-top-color: #0f766e; animation: spin .7s linear infinite; }
+.ghost:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.ghost .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(196,181,253,.3); border-top-color: var(--lav); animation: spin .7s linear infinite; }
 .checker-section .hint { margin: 14px 4px 0; }
 @media (max-width: 640px) {
   .glass .backdrop, .glass #editor, .glass .doc { padding: 16px; font-size: 14.5px; }
