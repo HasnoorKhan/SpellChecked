@@ -1,4 +1,4 @@
-# SpellCheck dictionary - one lowercase word per line, most frequent words first.
+# SpellChecked dictionary - one lowercase word per line, most frequent words first.
 # Line order is used as a frequency rank when ranking suggestions. Lines starting with # are ignored.
 a
 i
