@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SpellChecked – browser side
+   SpellCheck – browser side
    --------------------------------------------------------------------------
    This file ONLY handles the user interface: it sends the text to the C
    engine (POST /api/check) and draws whatever the engine answers.
