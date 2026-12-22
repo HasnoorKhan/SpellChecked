@@ -1077,7 +1077,7 @@ html[data-theme="light"] .theme-switch[data-mode="light"], html[data-theme="ligh
   box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 4px 14px -6px rgba(99,102,241,.55);
 }
 @media (max-width: 860px) {
-  .theme-switch { margin: 8px 0 0; width: 100%; padding: 12px 14px; font-size: 15px; }
+  .theme-switch { margin: 8px 0 0; width: auto; align-self: flex-start; padding: 12px 18px; font-size: 15px; }
 }
 
 
@@ -1236,4 +1236,20 @@ html[data-theme="light"] .bg-grid {
     linear-gradient(90deg, rgba(67,56,202,.16) 1px, transparent 1px);
   -webkit-mask-image: radial-gradient(ellipse 95% 75% at 50% 25%, #000 35%, transparent 95%);
           mask-image: radial-gradient(ellipse 95% 75% at 50% 25%, #000 35%, transparent 95%);
+}
+
+/* ---------- grid lines inside the glass boxes (both themes) ----------
+   The page grid sits behind the blurred glass, so the blur hides it. This puts a faint grid
+   on the boxes themselves, on top of the normal glass fill. */
+:root { --g-grid: repeating-linear-gradient(0deg, rgba(255,255,255,.075) 0 1px, transparent 1px 40px),
+                  repeating-linear-gradient(90deg, rgba(255,255,255,.075) 0 1px, transparent 1px 40px); }
+html[data-theme="light"] { --g-grid: repeating-linear-gradient(0deg, rgba(67,56,202,.15) 0 1px, transparent 1px 40px),
+                                     repeating-linear-gradient(90deg, rgba(67,56,202,.15) 0 1px, transparent 1px 40px); }
+.glass, .glass.out, .fcard, .fcard:hover, .step, .stat:not(.accent), .explorer, .arch, .footer-card {
+  background-image: var(--g-grid), var(--g-fill); background-size: auto;
+}
+
+/* ---------- phone: Check Spelling on the right ---------- */
+@media (max-width: 640px) {
+  .glass .foot-actions #checkBtn { margin-left: auto; padding-right: 0; }
 }
