@@ -59,14 +59,15 @@ code, kbd { font-family: var(--mono); }
 }
 
 /* ---------- background ---------- */
+/* The page grid is part of the page (it scrolls with it), so the grid drawn inside the glass boxes can
+   stay locked to it with no scroll tracking. */
+body { position: relative; }
 .bg-grid {
-  position: fixed; inset: 0; z-index: -3; pointer-events: none;
+  position: absolute; inset: 0; z-index: -3; pointer-events: none;
   background-image:
     linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
   background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 30%, transparent 85%);
-          mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 30%, transparent 85%);
 }
 .bg-glow { position: fixed; z-index: -2; pointer-events: none; border-radius: 50%; filter: blur(90px); }
 .glow-a { width: 520px; height: 520px; right: -140px; top: 18%; background: radial-gradient(circle, rgba(124, 92, 246, .38), transparent 70%); }
@@ -1234,8 +1235,6 @@ html[data-theme="light"] .bg-grid {
   background-image:
     linear-gradient(rgba(67,56,202,.16) 1px, transparent 1px),
     linear-gradient(90deg, rgba(67,56,202,.16) 1px, transparent 1px);
-  -webkit-mask-image: radial-gradient(ellipse 95% 75% at 50% 25%, #000 35%, transparent 95%);
-          mask-image: radial-gradient(ellipse 95% 75% at 50% 25%, #000 35%, transparent 95%);
 }
 
 /* ---------- grid lines inside the glass boxes (both themes) ----------

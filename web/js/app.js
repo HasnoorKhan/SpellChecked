@@ -602,26 +602,31 @@
   }
 
   /* ------------------------------------------------ glass grid alignment
-     The glass boxes draw the same 56px grid as the page background. Each box is told where it sits
-     on screen (--gx / --gy) so its grid lines continue the page grid exactly, also while scrolling. */
+     The glass boxes draw the same 56px grid as the page background (.bg-grid), which scrolls with the
+     page. Each box gets --gx / --gy = its position inside .bg-grid, so its lines continue the page grid.
+     Both move together while scrolling, so nothing has to be updated on scroll. */
   (function alignGrid() {
     const BOXES = '.glass, .fcard, .step, .stat:not(.accent), .explorer, .arch, .footer-card';
+    const grid = document.querySelector('.bg-grid');
+    if (!grid) return;
     let queued = false;
     function sync() {
       queued = false;
+      const g = grid.getBoundingClientRect();
       document.querySelectorAll(BOXES).forEach((el) => {
         const r = el.getBoundingClientRect();
-        el.style.setProperty('--gx', (-(r.left + el.clientLeft)) + 'px');
-        el.style.setProperty('--gy', (-(r.top + el.clientTop)) + 'px');
+        if (!r.width) return;                            // hidden box: nothing to align yet
+        el.style.setProperty('--gx', (-(r.left - g.left + el.clientLeft)) + 'px');
+        el.style.setProperty('--gy', (-(r.top - g.top + el.clientTop)) + 'px');
       });
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(sync); } }
-    window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
     document.addEventListener('transitionend', queue, true);
     document.addEventListener('animationend', queue, true);
     if (window.ResizeObserver) new ResizeObserver(queue).observe(document.body);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+    window.addEventListener('load', queue);
     queue();
   })();
 
