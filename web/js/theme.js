@@ -1,17 +1,25 @@
-/* Theme control: Auto (default), Light or Dark.
-   - Auto follows the device setting and changes live when the device switches.
+/* Theme control: one button that cycles Auto -> Light -> Dark -> Auto.
+   - Auto (default) follows the device setting and changes live when the device switches.
+   - Light and Dark are saved in localStorage ('theme'); Auto stores nothing.
    - The saved choice is applied before first paint by the inline script in <head>;
-     this file only wires up the buttons and keeps Auto in sync with the system. */
+     this file only wires up the button and keeps Auto in sync with the system. */
 (function () {
   'use strict';
   var root = document.documentElement;
-  var group = document.getElementById('themeSwitch');
+  var btn = document.getElementById('themeSwitch');
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (!group) return;
+  if (!btn) return;
 
-  var buttons = Array.prototype.slice.call(group.querySelectorAll('button[data-mode]'));
+  var ORDER = ['auto', 'light', 'dark'];
+  var INFO = {
+    auto:  { label: 'Auto',  icon: '#i-monitor', name: 'Auto (matches your device)' },
+    light: { label: 'Light', icon: '#i-sun',     name: 'Light' },
+    dark:  { label: 'Dark',  icon: '#i-moon',    name: 'Dark' }
+  };
+  var useEl = btn.querySelector('use');
+  var labelEl = btn.querySelector('.theme-label');
   var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-  var mode = root.dataset.themeMode || 'auto';
+  var mode = ORDER.indexOf(root.dataset.themeMode) > -1 ? root.dataset.themeMode : 'auto';
 
   function resolve(m) {
     if (m === 'light' || m === 'dark') return m;
@@ -20,17 +28,20 @@
 
   function paint() {
     var theme = resolve(mode);
+    var next = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
     root.dataset.theme = theme;
     root.dataset.themeMode = mode;
-    // only the active choice is highlighted: in Auto, just "Auto" is lit
-    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); });
+    btn.dataset.mode = mode;
+    if (useEl) useEl.setAttribute('href', INFO[mode].icon);
+    if (labelEl) labelEl.textContent = INFO[mode].label;
+    var text = 'Theme: ' + INFO[mode].name + '. Switch to ' + INFO[next].name + '.';
+    btn.setAttribute('aria-label', text);
+    btn.setAttribute('title', text);
     if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5fc' : '#07080d');
   }
 
-  group.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('button[data-mode]') : null;
-    if (!b) return;
-    mode = b.dataset.mode;
+  btn.addEventListener('click', function () {
+    mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
     paint();
     try {
       if (mode === 'auto') localStorage.removeItem('theme');

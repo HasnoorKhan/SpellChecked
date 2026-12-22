@@ -274,16 +274,16 @@ The site is a single static page with no build step and no frameworks.
 - **Design language: liquid glass.** Translucent, blurred panes (`backdrop-filter`) with bright specular edges
   float over softly moving colour. Browsers without `backdrop-filter` get solid panels, and
   `prefers-reduced-motion` and `prefers-contrast` are respected.
-- **Themes.** Three modes: **Auto** (default), **Light** and **Dark**. Auto follows `prefers-color-scheme` and updates live when the device switches.
+- **Themes.** Three modes, switched by one header button that cycles **Auto** (default) → **Light** → **Dark** → Auto. Auto follows `prefers-color-scheme` and updates live when the device switches.
   The light theme is a full re-skin driven by `html[data-theme="light"]`. An explicit choice is stored in `localStorage` (Auto stores nothing)
   and the theme is applied by a tiny inline script before first paint, so there is no flash.
 - **Responsive layout.** Type and spacing scale fluidly with `clamp()`.
 
   | Screen | Behaviour |
   |---|---|
-  | Desktop, 820 px and wider | Input and Output sit side by side; the menu is a floating glass bar |
-  | Tablet, up to 860 px | The menu collapses into a glass dropdown; feature cards use two columns |
-  | Phone, up to 640 px | Single column, full-width buttons, lighter blur, larger touch targets |
+  | Desktop, 861 px and wider | The menu is a floating glass bar; Input and Output sit side by side; feature cards use three columns from 1061 px and two columns below that |
+  | Tablet, 641 to 860 px | The menu collapses into a glass dropdown; feature cards use two columns; Input and Output sit side by side from 820 px and stack below that |
+  | Phone, 640 px and narrower | Single column, full-width buttons, lighter blur, larger touch targets |
 
 - **Engine bridge.** `js/engine.js` is the only file that talks to the C engine, in either server or WebAssembly mode.
 
@@ -310,7 +310,7 @@ spellchecked/
     ├── css/style.css      styles: dark and light themes, glass effects, responsive rules
     ├── js/app.js          user interface only
     ├── js/engine.js       connects the page to the C engine (server or WebAssembly)
-    ├── js/theme.js        Auto / Light / Dark theme switch
+    ├── js/theme.js        Auto / Light / Dark theme button
     ├── engine.wasm        the C engine compiled to WebAssembly
     ├── dictionary.txt     copy of ../dictionary.txt for the WebAssembly build
     └── favicon.svg

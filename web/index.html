@@ -94,11 +94,7 @@
       <a href="#features" data-nav="features">Features</a>
       <a href="#how" data-nav="how">How It Works</a>
       <a href="#about" data-nav="about">About</a>
-      <div class="theme-switch" id="themeSwitch" role="group" aria-label="Colour theme">
-        <button type="button" data-mode="auto" aria-pressed="true" title="Match my device setting"><svg class="ic"><use href="#i-monitor"/></svg><span>Auto</span></button>
-        <button type="button" data-mode="light" aria-pressed="false" title="Light mode"><svg class="ic"><use href="#i-sun"/></svg><span>Light</span></button>
-        <button type="button" data-mode="dark" aria-pressed="false" title="Dark mode"><svg class="ic"><use href="#i-moon"/></svg><span>Dark</span></button>
-      </div>
+      <button type="button" class="theme-switch" id="themeSwitch" data-mode="auto"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg><span class="theme-label">Auto</span></button>
     </nav>
 
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
@@ -262,7 +258,7 @@
 
     <ol class="steps" id="steps">
       <li class="step reveal"><span class="step-no">1</span><div class="ficon"><svg class="ic"><use href="#i-keyboard"/></svg></div>
-        <h3>User enters text</h3><p>You type or paste into the editor. The browser sends it to the C server.</p>
+        <h3>User enters text</h3><p>You type or paste into the editor. The browser passes it to the C spelling engine.</p>
         <code>"Writng with confidence"</code></li>
       <li class="step reveal"><span class="step-no">2</span><div class="ficon"><svg class="ic"><use href="#i-scissors"/></svg></div>
         <h3>Text is tokenized</h3><p>The engine walks the bytes and splits them into words, ignoring punctuation, numbers and links.</p>
