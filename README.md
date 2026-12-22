@@ -50,9 +50,9 @@ directly in the visitor's browser, which is how the site is hosted as a static p
 
 **Website**
 
-- Input and Output panes: after you press **Check Spelling**, mistakes are underlined in the Input and the Output pane shows the text with the same mistakes marked, ready to be fixed.
-- Click any highlighted word for suggestions, or use the **Issues** list with **Ignore** and **Add to dictionary**. Picking a suggestion changes the word in the Output pane only; your Input text is never modified.
-- **Fix all** applies the best suggestion to every mistake in the Output pane.
+- Input and Output panes: after you press **Check Spelling**, mistakes are underlined in the Input and the Output pane shows the corrected sentence (the best suggestion for every mistake).
+- Click any highlighted word for suggestions, or use the **Issues** list with **Ignore** and **Add to dictionary**. Picking a different suggestion changes the word in the Output pane only; your Input text is never modified.
+- **Fix all** puts the best suggestion back on every mistake in the Output pane.
 - Text is checked only when you press **Check Spelling**, never while you type.
 - Results dashboard: words checked, mistakes, correct words, accuracy and corrections made.
 - Interactive Levenshtein explorer that shows the real distance table computed by the C engine.
@@ -124,7 +124,7 @@ $ ./spellcheck --check "Teh quick brwon fox"
 
 1. Type or paste text into **Input**, then press **Check Spelling**. Nothing is checked until you do.
 2. Mistakes are underlined in the Input. Click a highlighted word to open its suggestions and click one to use it.
-3. The **Output** pane shows your text with the mistakes marked. Each suggestion you pick replaces that word here (the Input stays as you typed it). Use **Copy Sentence** to copy the Output.
+3. The **Output** pane shows the corrected sentence. Pick another suggestion for any word and it changes here (the Input stays as you typed it). Use **Copy Sentence** to copy the Output.
 4. The **Issues** list appears first below the editor, followed by the results dashboard. It offers one-click suggestions, **Fix all**, **Ignore** and **Add to dictionary**.
 5. If you edit the Input after a check, press **Check Spelling** again to update the results.
 6. Choose **Auto**, **Light** or **Dark** in the header menu. Auto matches your device and is the default.

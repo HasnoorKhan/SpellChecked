@@ -1080,3 +1080,80 @@ html[data-theme="light"] .theme-switch button[aria-pressed="true"] { color: #312
 .theme-switch button { border: 0; background: transparent; font-family: inherit; cursor: pointer; line-height: 1.2; }
 .theme-switch button[aria-pressed="true"] { background: linear-gradient(135deg, rgba(129,140,248,.45), rgba(139,92,246,.30)); }
 html[data-theme="light"] .theme-switch button[aria-pressed="true"] { background: linear-gradient(135deg, rgba(129,140,248,.40), rgba(196,181,253,.45)); }
+
+
+/* ==========================================================================
+   ROUND 4: richer light-mode colour, left-aligned phone buttons
+   ========================================================================== */
+.issue.resolved { border-color: var(--line); }
+.issue.resolved .issue-word { text-decoration: none; opacity: 1; }
+
+/* ---------- light theme: much more saturated colour behind and inside the glass ---------- */
+html[data-theme="light"] {
+  --lav: #4a2bd0;
+  --g-blur: blur(26px) saturate(280%) brightness(1.02);
+  --g-border: rgba(255,255,255,.72);
+  --g-shadow:
+    0 0 0 1px rgba(99,70,230,.16),
+    0 26px 56px -24px rgba(91,63,230,.55),
+    inset 0 1.5px 0 rgba(255,255,255,.85),
+    inset 1.5px 0 0 rgba(255,255,255,.45),
+    inset 0 -1.5px 0 rgba(124,58,237,.30),
+    inset -1.5px 0 0 rgba(236,72,153,.26),
+    inset 0 0 22px -10px rgba(255,255,255,.5);
+  --spot: rgba(255,255,255,.55);
+}
+html[data-theme="light"] body {
+  background:
+    radial-gradient(58% 50% at 8% 4%,   rgba(167,139,250,1),   transparent 64%),
+    radial-gradient(50% 46% at 94% 14%, rgba(56,189,248,.95),  transparent 64%),
+    radial-gradient(54% 50% at 84% 98%, rgba(244,114,182,.90), transparent 64%),
+    radial-gradient(46% 46% at 4% 90%,  rgba(52,211,153,.80),  transparent 64%),
+    radial-gradient(40% 40% at 50% 50%, rgba(251,191,36,.28),  transparent 70%),
+    linear-gradient(180deg, #f1eeff 0%, #e6ebff 100%);
+  background-attachment: fixed;
+}
+html[data-theme="light"] .glow-a { background: radial-gradient(circle, rgba(124,58,237,.78), transparent 68%); }
+html[data-theme="light"] .glow-b { background: radial-gradient(circle, rgba(14,165,233,.68), transparent 68%); }
+html[data-theme="light"] body::before { background: radial-gradient(circle, rgba(236,72,153,.60), transparent 70%); }
+html[data-theme="light"] body::after  { background: radial-gradient(circle, rgba(16,185,129,.55), transparent 70%); }
+html[data-theme="light"] .cursor-glow { background: radial-gradient(circle, rgba(124,58,237,.42) 0%, rgba(14,165,233,.28) 45%, transparent 70%); }
+html[data-theme="light"] .bg-grid { opacity: .4; }
+
+html[data-theme="light"] .glass::after, html[data-theme="light"] .fcard::after, html[data-theme="light"] .explorer::after,
+html[data-theme="light"] .arch::after, html[data-theme="light"] .footer-card::after, html[data-theme="light"] .stat::after,
+html[data-theme="light"] .step::after, html[data-theme="light"] .issue::after {
+  background:
+    radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), var(--spot), transparent 65%),
+    linear-gradient(180deg, rgba(255,255,255,.28) 0, rgba(255,255,255,0) 20%),
+    radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,.38), transparent 55%),
+    radial-gradient(80% 60% at 100% 100%, rgba(236,72,153,.28), rgba(14,165,233,.20) 45%, transparent 72%);
+}
+
+/* vivid accents */
+html[data-theme="light"] .grad { background-image: linear-gradient(90deg, #3730a3 0%, #7c3aed 50%, #db2777 100%); }
+html[data-theme="light"] .btn-primary {
+  background: linear-gradient(180deg, #8088ff 0%, #6366f1 52%, #8b5cf6 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.7), inset 0 -8px 14px -8px rgba(60,30,190,.6), 0 12px 28px -10px rgba(99,70,241,.9);
+}
+html[data-theme="light"] .ficon { color: #4338ca; background: linear-gradient(145deg, rgba(99,102,241,.55), rgba(236,72,153,.28)); border-color: rgba(99,102,241,.5); }
+html[data-theme="light"] .chip, html[data-theme="light"] .fix-all { background: rgba(99,102,241,.22); border-color: rgba(79,70,229,.55); color: #3730a3; }
+html[data-theme="light"] .chips-row span, html[data-theme="light"] .footer-tags span { background: rgba(99,102,241,.16); border-color: rgba(99,102,241,.45); color: #3730a3; }
+html[data-theme="light"] .chip.on { background: rgba(16,185,129,.3); border-color: rgba(5,150,105,.7); color: #065f46; }
+html[data-theme="light"] .stat.accent { background: linear-gradient(150deg, rgba(99,102,241,.5), rgba(236,72,153,.22)); border-color: rgba(99,102,241,.6); }
+html[data-theme="light"] .stat.bad > .ic { color: #dc2626; }
+html[data-theme="light"] .stat.good > .ic { color: #059669; }
+html[data-theme="light"] .arch-node.n2 { background: linear-gradient(135deg, rgba(99,102,241,.5), rgba(236,72,153,.2)); }
+html[data-theme="light"] .arch-group { background: rgba(99,102,241,.12); border-color: rgba(99,102,241,.55); }
+html[data-theme="light"] .bar i { background: linear-gradient(90deg, #4f46e5, #c026d3); }
+html[data-theme="light"] .theme-switch button[aria-pressed="true"] { background: linear-gradient(135deg, rgba(99,102,241,.65), rgba(192,132,252,.6)); color: #1e1b4b; }
+html[data-theme="light"] .engine-pill[data-state="ok"] { background: rgba(16,185,129,.18); }
+html[data-theme="light"] .glass .doc .fixed { background: rgba(16,185,129,.3); color: #047857; }
+html[data-theme="light"] .nav-links a.active { background: rgba(99,102,241,.18); color: #3730a3; }
+
+/* ---------- phones: footer buttons sit on the left ---------- */
+@media (max-width: 640px) {
+  .glass > footer { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; }
+  .glass .foot-actions { width: 100%; justify-content: flex-start; gap: 4px; }
+  .glass .foot-actions .ghost { flex: 0 0 auto; justify-content: flex-start; padding-left: 0; padding-right: 14px; }
+}

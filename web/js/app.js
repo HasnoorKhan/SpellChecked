@@ -201,15 +201,15 @@
     state.result = data;
     state.resultText = text;
     state.errors = rebuilt === text ? errors : [];   // safety net: never highlight the wrong place
-    state.picks = new Array(data.segments.length).fill(null);
+    // Check Spelling corrects the sentence in the Output pane: each mistake gets its best suggestion
+    // (the user can then pick another one). The Input text is never changed.
+    state.picks = data.segments.map((seg) => (seg.sug.length ? seg.sug[0] : null));
     state.touched = new Set();
+    state.picks.forEach((p, i) => { if (p != null) state.touched.add(i); });
     if (state.carry && state.carry.text === text) {   // same text re-checked: keep the user's choices
       state.carry.items.forEach((it, start) => {
         const i = errors.findIndex((e) => e.start === start);
-        if (i >= 0 && it.pick != null && errors[i].sug.includes(it.pick)) {
-          state.picks[i] = it.pick;
-          if (it.touched) state.touched.add(i);
-        }
+        if (i >= 0 && it.pick != null && errors[i].sug.includes(it.pick)) state.picks[i] = it.pick;
       });
     }
     state.carry = null;
@@ -269,7 +269,7 @@
     const frag = document.createDocumentFragment();
     state.errors.forEach((e, i) => {
       const card = document.createElement('div');
-      card.className = 'issue' + (state.picks[i] != null ? ' resolved' : '');
+      card.className = 'issue';
       card.dataset.i = i;
       card.style.setProperty('--i', Math.min(i, 12));
       const chips = e.sug.length
@@ -300,8 +300,8 @@
 
   /* ------------------------------------------------------------ Output pane
      The Input text is never changed by a suggestion. Fixes are applied to the
-     Output pane only: it starts as the checked text with the mistakes marked,
-     and each suggestion the user picks replaces that word here. */
+     Output pane only: Check Spelling fills it with the corrected sentence (best suggestion
+     for each mistake) and each suggestion the user picks replaces that word here. */
   function outputText() {
     const r = state.result;
     if (!r) return '';
@@ -318,8 +318,6 @@
       const pick = state.picks[i];
       if (pick != null) {
         html += `<span class="fixed${i === flash ? ' flash' : ''}" data-i="${i}" title="was: ${esc(seg.word)}">${esc(pick)}</span>`;
-      } else if (seg.sug.length) {
-        html += `<span class="bad" data-i="${i}" title="not fixed yet - pick a suggestion">${esc(seg.word)}</span>`;
       } else {
         html += `<span class="unfixed" data-i="${i}" title="no suggestion found">${esc(seg.word)}</span>`;
       }
@@ -337,7 +335,6 @@
     const card = el.issues.querySelector(`.issue[data-i="${i}"]`);
     if (!card) return;
     const pick = state.picks[i];
-    card.classList.toggle('resolved', pick != null);
     card.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.s === pick));
   }
 
@@ -388,7 +385,7 @@
     closePopover();
     state.carry = {
       text: state.resultText,
-      items: new Map(state.errors.map((x, k) => [x.start, { pick: state.picks[k], touched: state.touched.has(k) }])),
+      items: new Map(state.errors.map((x, k) => [x.start, { pick: state.picks[k] }])),
     };
     try {
       await Engine.addWord(e.word, persist);
@@ -400,19 +397,13 @@
   }
 
   function fixAll() {
-    // fix every mistake that has not been handled yet; suggestions the user already picked are kept
-    const todo = [];
-    let fixable = 0;
-    state.errors.forEach((e, i) => {
-      if (!e.sug.length) return;
-      fixable++;
-      if (state.picks[i] == null) todo.push(i);
-    });
-    if (!state.result || !fixable) { toast('Nothing to fix.', 'warn'); return; }
-    if (!todo.length) { toast('Every mistake is already fixed.', 'ok'); return; }
-    todo.forEach((i) => { state.picks[i] = state.errors[i].sug[0]; state.touched.add(i); syncIssueUI(i); });
+    // apply the best suggestion to every mistake in the Output pane
+    const fixable = [];
+    state.errors.forEach((e, i) => { if (e.sug.length) fixable.push(i); });
+    if (!state.result || !fixable.length) { toast('Nothing to fix.', 'warn'); return; }
+    fixable.forEach((i) => { state.picks[i] = state.errors[i].sug[0]; state.touched.add(i); syncIssueUI(i); });
     renderOutput();
-    toast(`${todo.length} ${todo.length === 1 ? 'word' : 'words'} corrected in the output.`);
+    toast(`Best suggestion applied to ${fixable.length} ${fixable.length === 1 ? 'word' : 'words'} in the output.`);
   }
 
   async function copyText(text) {
