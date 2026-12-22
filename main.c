@@ -1,7 +1,7 @@
 /*
  * main.c
  * ------
- * Entry point of SpellCheck.
+ * Entry point of SpellChecked.
  *
  *   ./spellcheck                 start the web server  (http://localhost:8080)
  *   ./spellcheck --check "Teh"   spell-check text on the command line
@@ -462,13 +462,13 @@ static int run_server(const char *host, int port)
     addr.sin_addr.s_addr = inet_addr(host);
 
     if (bind(srv, (struct sockaddr *)&addr, sizeof addr) != 0) {
-        fprintf(stderr, "Could not use port %d - is SpellCheck already running?\n"
+        fprintf(stderr, "Could not use port %d - is SpellChecked already running?\n"
                         "Try another one:  spellcheck --port 8081\n", port);
         return 1;
     }
     if (listen(srv, 64) != 0) { fprintf(stderr, "listen() failed.\n"); return 1; }
 
-    printf("\n  SpellCheck is running.\n");
+    printf("\n  SpellChecked is running.\n");
     printf("  Open  http://localhost:%d  in your browser.\n", port);
     printf("  Press Ctrl+C to stop.\n\n");
     fflush(stdout);
@@ -487,7 +487,7 @@ static int run_server(const char *host, int port)
  * ======================================================================= */
 static void usage(void)
 {
-    printf("SpellCheck engine v%s  (C)\n\n"
+    printf("SpellChecked engine v%s  (C)\n\n"
            "Usage:\n"
            "  spellcheck                       start the website on port %d\n"
            "  spellcheck --port 9000           use another port\n"
@@ -572,7 +572,7 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    printf("SpellCheck engine v%s - %d words loaded from %s\n",
+    printf("SpellChecked engine v%s - %d words loaded from %s\n",
            ENGINE_VERSION, g_base_words, g_dict_path);
     return run_server(host, port);
 }

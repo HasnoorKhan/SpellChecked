@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SpellCheck – browser side
+   SpellChecked – browser side
    --------------------------------------------------------------------------
    This file ONLY handles the user interface: it sends the text to the C
    engine (POST /api/check) and draws whatever the engine answers.
@@ -19,12 +19,12 @@
     result: null,        // last JSON from the C engine
     resultText: '',      // the exact text that result belongs to
     errors: [],          // [{start, end, word, sug[]}] positions inside resultText
-    corrections: 0,      // replacements made by the user
-    live: false,         // re-check automatically while typing (after the first check)
+    picks: [],           // per mistake: the suggestion chosen for the Output pane (null = not fixed yet)
+    touched: new Set(),  // mistakes the user fixed (counted as "Corrections made")
+    carry: null,         // choices to keep when the same text is re-checked (Ignore / Add to dictionary)
     seq: 0,              // request counter, used to drop out-of-date answers
     online: false,
     popIndex: -1,
-    hasOriginal: false,  // the "Original text" card keeps what was first checked
   };
 
   const el = {
@@ -140,14 +140,7 @@
     el.checkLabel.textContent = busy ? 'Checking…' : 'Check Spelling';
   }
 
-  let debounce = null;
-  function scheduleLiveCheck() {
-    clearTimeout(debounce);
-    debounce = setTimeout(() => runCheck(false), 420);
-  }
-
   async function runCheck(manual) {
-    clearTimeout(debounce);
     const text = el.editor.value;
 
     if (!text.trim()) {
@@ -164,7 +157,6 @@
       if (el.editor.value !== text) return false;    // the user kept typing
 
       applyResult(text, data, manual);
-      state.live = true;
       if (!state.online) pingEngine();
       if (manual) {
         toast(data.stats.errors === 0
@@ -209,10 +201,23 @@
     state.result = data;
     state.resultText = text;
     state.errors = rebuilt === text ? errors : [];   // safety net: never highlight the wrong place
+    state.picks = new Array(data.segments.length).fill(null);
+    state.touched = new Set();
+    if (state.carry && state.carry.text === text) {   // same text re-checked: keep the user's choices
+      state.carry.items.forEach((it, start) => {
+        const i = errors.findIndex((e) => e.start === start);
+        if (i >= 0 && it.pick != null && errors[i].sug.includes(it.pick)) {
+          state.picks[i] = it.pick;
+          if (it.touched) state.touched.add(i);
+        }
+      });
+    }
+    state.carry = null;
     closePopover();
     renderBackdrop();
     renderIssues();
     renderDashboard(data, manual);
+    renderOutput();
     el.issues.classList.remove('stale');
     showHint(`Checked ${nf.format(data.stats.words)} words in ${data.stats.ms.toFixed(1)} ms by the C engine` +
       (data.stats.skipped ? ` · suggestions skipped for ${nf.format(data.stats.skipped)} words (very large text)` : ''), false);
@@ -220,12 +225,12 @@
 
   function resetResults() {
     state.seq++;
-    state.result = null; state.resultText = ''; state.errors = []; state.live = false;
+    state.result = null; state.resultText = ''; state.errors = [];
+    state.picks = []; state.touched = new Set(); state.carry = null;
     closePopover();
     renderBackdrop();
     renderIssues();
     el.dash.hidden = true;
-    state.hasOriginal = false;
     ['wrongCount', 'rightCount', 'totalCount'].forEach((id) => { $('#' + id).textContent = '0'; });
     $('#fixedDoc').innerHTML = '';
     el.issues.classList.remove('stale');
@@ -264,11 +269,11 @@
     const frag = document.createDocumentFragment();
     state.errors.forEach((e, i) => {
       const card = document.createElement('div');
-      card.className = 'issue';
+      card.className = 'issue' + (state.picks[i] != null ? ' resolved' : '');
       card.dataset.i = i;
       card.style.setProperty('--i', Math.min(i, 12));
       const chips = e.sug.length
-        ? e.sug.map((s) => `<button class="chip" data-act="pick" data-s="${esc(s)}">${esc(s)}</button>`).join('')
+        ? e.sug.map((s) => `<button class="chip${state.picks[i] === s ? ' on' : ''}" data-act="pick" data-s="${esc(s)}">${esc(s)}</button>`).join('')
         : '';
       card.innerHTML =
         `<button class="issue-word" data-act="goto" title="Show in text">${esc(e.word)}</button>` +
@@ -288,22 +293,52 @@
     animateNumber($('#stErrors'), s.errors);
     animateNumber($('#stCorrect'), s.correct);
     animateNumber($('#stAccuracy'), s.accuracy, 1);
-    animateNumber($('#stFixed'), state.corrections);
     $('#stBar').style.width = s.accuracy + '%';
     $('#engineNote').textContent =
       `Checked ${nf.format(s.words)} words in ${s.ms.toFixed(1)} ms. Every verdict and suggestion was produced by the C engine.`;
+  }
 
-    $('#wrongCount').textContent = nf.format(s.errors);
-    $('#rightCount').textContent = nf.format(s.correct);
-    $('#totalCount').textContent = nf.format(s.words);
+  /* ------------------------------------------------------------ Output pane
+     The Input text is never changed by a suggestion. Fixes are applied to the
+     Output pane only: it starts as the checked text with the mistakes marked,
+     and each suggestion the user picks replaces that word here. */
+  function outputText() {
+    const r = state.result;
+    if (!r) return '';
+    return r.segments.map((seg, i) => seg.pre + (state.picks[i] != null ? state.picks[i] : seg.word)).join('') + r.tail;
+  }
 
-    let fixed = '';
-    for (const seg of data.segments) {
-      fixed += esc(seg.pre) + (seg.sug.length
-        ? `<span class="fixed" title="was: ${esc(seg.word)}">${esc(seg.sug[0])}</span>`
-        : `<span class="unfixed" title="no suggestion found">${esc(seg.word)}</span>`);
-    }
-    $('#fixedDoc').innerHTML = fixed + esc(data.tail);
+  function renderOutput(flash = -1) {
+    const r = state.result;
+    const box = $('#fixedDoc');
+    if (!r) { box.innerHTML = ''; return; }
+    let html = '';
+    r.segments.forEach((seg, i) => {
+      html += esc(seg.pre);
+      const pick = state.picks[i];
+      if (pick != null) {
+        html += `<span class="fixed${i === flash ? ' flash' : ''}" data-i="${i}" title="was: ${esc(seg.word)}">${esc(pick)}</span>`;
+      } else if (seg.sug.length) {
+        html += `<span class="bad" data-i="${i}" title="not fixed yet - pick a suggestion">${esc(seg.word)}</span>`;
+      } else {
+        html += `<span class="unfixed" data-i="${i}" title="no suggestion found">${esc(seg.word)}</span>`;
+      }
+    });
+    box.innerHTML = html + esc(r.tail);
+
+    const resolved = state.picks.filter((p) => p != null).length;
+    $('#wrongCount').textContent = nf.format(r.stats.errors - resolved);
+    $('#rightCount').textContent = nf.format(r.stats.correct + resolved);
+    $('#totalCount').textContent = nf.format(r.stats.words);
+    animateNumber($('#stFixed'), state.touched.size);
+  }
+
+  function syncIssueUI(i) {
+    const card = el.issues.querySelector(`.issue[data-i="${i}"]`);
+    if (!card) return;
+    const pick = state.picks[i];
+    card.classList.toggle('resolved', pick != null);
+    card.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.s === pick));
   }
 
   /* ------------------------------------------------------------- popover */
@@ -338,18 +373,23 @@
   /* ------------------------------------------------------ editing actions */
   function applySuggestion(i, word) {
     const e = state.errors[i];
-    if (!e || state.resultText !== el.editor.value) return;
+    if (!e || !state.result) return;
     closePopover();
-    replaceRange(e.start, e.end, word);
-    state.corrections++;
-    animateNumber($('#stFixed'), state.corrections);
-    el.editor.setSelectionRange(e.start + word.length, e.start + word.length);
+    state.picks[i] = word;
+    state.touched.add(i);
+    renderOutput(i);
+    syncIssueUI(i);
+    toast(`Changed “${e.word}” to “${word}” in the output.`);
   }
 
   async function teachEngine(i, persist) {
     const e = state.errors[i];
     if (!e) return;
     closePopover();
+    state.carry = {
+      text: state.resultText,
+      items: new Map(state.errors.map((x, k) => [x.start, { pick: state.picks[k], touched: state.touched.has(k) }])),
+    };
     try {
       await Engine.addWord(e.word, persist);
       toast(persist ? `“${e.word}” added to your dictionary` : `Ignoring “${e.word}”`);
@@ -359,14 +399,20 @@
     }
   }
 
-  async function fixAll() {
-    if (state.resultText !== el.editor.value) await runCheck(false);
-    const fixable = state.errors.filter((e) => e.sug.length).length;
+  function fixAll() {
+    // fix every mistake that has not been handled yet; suggestions the user already picked are kept
+    const todo = [];
+    let fixable = 0;
+    state.errors.forEach((e, i) => {
+      if (!e.sug.length) return;
+      fixable++;
+      if (state.picks[i] == null) todo.push(i);
+    });
     if (!state.result || !fixable) { toast('Nothing to fix.', 'warn'); return; }
-    const corrected = state.result.corrected;
-    setEditorText(corrected);
-    state.corrections += fixable;
-    toast(`${fixable} ${fixable === 1 ? 'word' : 'words'} corrected.`);
+    if (!todo.length) { toast('Every mistake is already fixed.', 'ok'); return; }
+    todo.forEach((i) => { state.picks[i] = state.errors[i].sug[0]; state.touched.add(i); syncIssueUI(i); });
+    renderOutput();
+    toast(`${todo.length} ${todo.length === 1 ? 'word' : 'words'} corrected in the output.`);
   }
 
   async function copyText(text) {
@@ -385,12 +431,10 @@
     autosize();
     updateCounts();
     closePopover();
-    state.errors = [];
-    renderBackdrop();
+    renderBackdrop();                       // underlines only show while the text matches the last check
     if (!el.editor.value.trim()) { resetResults(); return; }
-    if (state.live) {
-      el.issues.classList.add('stale');
-      scheduleLiveCheck();
+    if (state.result && state.resultText !== el.editor.value) {
+      showHint('The text has changed. Press Check Spelling to update the results.', false);
     }
   });
 
@@ -410,7 +454,6 @@
   });
 
   el.editor.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCheck(true); }
     if (e.key === 'Escape') closePopover();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePopover(); });
@@ -459,7 +502,6 @@
     let ok = false;
     try { ok = document.execCommand('delete'); } catch (_) { ok = false; }
     if (!ok) { el.editor.value = ''; el.editor.dispatchEvent(new Event('input', { bubbles: true })); }
-    state.corrections = 0;
     resetResults();
     updateCounts(); autosize();
   });
@@ -467,7 +509,7 @@
 
   $('#copyBtn').addEventListener('click', async () => {
     if (!state.result) return;
-    toast(await copyText(state.result.corrected) ? 'Corrected text copied.' : 'Copy failed – select the text and press Ctrl+C.', 'ok');
+    toast(await copyText(outputText()) ? 'Corrected text copied.' : 'Copy failed – select the text and press Ctrl+C.', 'ok');
   });
 
   /* ------------------------------------------------ Levenshtein explorer */
@@ -537,26 +579,36 @@
     $$('.reveal').forEach((n) => n.classList.add('in'));
   }
 
-  // glow that follows the mouse on feature cards
-  $$('.fcard').forEach((card) => {
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
-  });
-
-  // "How it works": light the six steps one after another
-  const steps = $$('#steps .step');
-  let stepNo = 0, stepsVisible = false;
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((en) => { stepsVisible = en[0].isIntersecting; }, { threshold: .2 }).observe($('#steps'));
+  // Hover light: a soft glow follows the pointer everywhere, and glass panes light up where it touches them.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const glow = document.createElement('div');
+    glow.className = 'cursor-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(glow);
+    const SPOT = '.glass, .fcard, .step, .stat, .explorer, .arch, .issue, .footer-card, .nav';
+    let px = 0, py = 0, raf = 0, target = null;
+    const release = () => {
+      if (target) { target.style.removeProperty('--mx'); target.style.removeProperty('--my'); target = null; }
+    };
+    const frame = () => {
+      raf = 0;
+      glow.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+      if (target) {
+        const r = target.getBoundingClientRect();
+        target.style.setProperty('--mx', (px - r.left) + 'px');
+        target.style.setProperty('--my', (py - r.top) + 'px');
+      }
+    };
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      px = e.clientX; py = e.clientY;
+      glow.classList.add('on');
+      const t = e.target.closest ? e.target.closest(SPOT) : null;
+      if (t !== target) { release(); target = t; }
+      if (!raf) raf = requestAnimationFrame(frame);
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { glow.classList.remove('on'); release(); });
   }
-  setInterval(() => {
-    if (!stepsVisible) return;
-    steps.forEach((s, i) => s.classList.toggle('on', i === stepNo));
-    stepNo = (stepNo + 1) % steps.length;
-  }, 1500);
 
   /* ---------------------------------------------------------------- boot */
   renderIssues();

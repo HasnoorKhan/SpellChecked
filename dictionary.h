@@ -1,7 +1,7 @@
 /*
  * dictionary.h
  * ------------
- * Dictionary storage for the SpellCheck engine.
+ * Dictionary storage for the SpellChecked engine.
  *
  * The dictionary is read from a plain text file (one word per line) into a
  * dynamic array of structures.  A separate open-addressing hash table of

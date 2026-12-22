@@ -1,30 +1,49 @@
-/* Light / dark theme toggle. The saved choice is applied before first paint
-   by a tiny inline script in <head>; this file only wires up the button. */
+/* Theme control: Auto (default), Light or Dark.
+   - Auto follows the device setting and changes live when the device switches.
+   - The saved choice is applied before first paint by the inline script in <head>;
+     this file only wires up the buttons and keeps Auto in sync with the system. */
 (function () {
   'use strict';
   var root = document.documentElement;
-  var btn = document.getElementById('themeToggle');
-  var label = document.getElementById('themeLabel');
+  var group = document.getElementById('themeSwitch');
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (!btn) return;
-  var icon = btn.querySelector('use');
+  if (!group) return;
 
-  function paint(theme) {
-    var light = theme === 'light';
-    root.dataset.theme = theme;
-    // the button offers the *other* theme
-    label.textContent = light ? 'Dark mode' : 'Light mode';
-    icon.setAttribute('href', light ? '#i-moon' : '#i-sun');
-    btn.setAttribute('aria-pressed', String(light));
-    btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-    if (meta) meta.setAttribute('content', light ? '#f4f5fc' : '#07080d');
+  var buttons = Array.prototype.slice.call(group.querySelectorAll('button[data-mode]'));
+  var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  var mode = root.dataset.themeMode || 'auto';
+
+  function resolve(m) {
+    if (m === 'light' || m === 'dark') return m;
+    return query && query.matches ? 'light' : 'dark';
   }
 
-  paint(root.dataset.theme === 'light' ? 'light' : 'dark');
+  function paint() {
+    var theme = resolve(mode);
+    root.dataset.theme = theme;
+    root.dataset.themeMode = mode;
+    // only the active choice is highlighted: in Auto, just "Auto" is lit
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); });
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5fc' : '#07080d');
+  }
 
-  btn.addEventListener('click', function () {
-    var next = root.dataset.theme === 'light' ? 'dark' : 'light';
-    paint(next);
-    try { localStorage.setItem('theme', next); } catch (e) { /* private mode: just don't remember */ }
+  group.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-mode]') : null;
+    if (!b) return;
+    mode = b.dataset.mode;
+    paint();
+    try {
+      if (mode === 'auto') localStorage.removeItem('theme');
+      else localStorage.setItem('theme', mode);
+    } catch (err) { /* private mode: the choice just isn't remembered */ }
   });
+
+  // follow the device while in Auto
+  function onSystemChange() { if (mode === 'auto') paint(); }
+  if (query) {
+    if (query.addEventListener) query.addEventListener('change', onSystemChange);
+    else if (query.addListener) query.addListener(onSystemChange);
+  }
+
+  paint();
 })();

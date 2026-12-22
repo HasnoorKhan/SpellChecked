@@ -7,7 +7,7 @@
       answers /api/... requests (local demo).
    2. "wasm" mode   – no server: the C code was compiled to WebAssembly
       (engine.wasm) and runs inside the browser. This is what makes the site
-      work on static hosting such as Netlify.
+      work on static hosting such as Vercel.
 
    The page tries the server first and falls back to WebAssembly.
    This file contains no spelling logic: it only moves text in and JSON out.

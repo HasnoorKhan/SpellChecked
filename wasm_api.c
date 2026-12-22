@@ -5,7 +5,7 @@
  *
  * The very same engine (dictionary.c, suggestion.c, spell_checker.c) is
  * compiled to WebAssembly so the website can run on static hosting such as
- * Netlify, with no server program.  The browser (web/js/engine.js) copies the
+ * Vercel, with no server program.  The browser (web/js/engine.js) copies the
  * text into WebAssembly memory, calls these functions and reads the JSON back.
  */
 #include <stdlib.h>

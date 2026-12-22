@@ -1,5 +1,5 @@
 @echo off
-REM Build SpellCheck on Windows with MinGW-w64 (gcc must be on your PATH).
+REM Build SpellChecked on Windows with MinGW-w64 (gcc must be on your PATH).
 REM Usage:  build.bat        -> creates spellcheck.exe
 REM         build.bat run    -> builds and starts the website
 

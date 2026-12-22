@@ -1,4 +1,4 @@
-# SpellCheck - build the C engine and web server
+# SpellChecked - build the C engine and web server
 #
 #   make          build ./spellcheck
 #   make run      build and start the website on http://localhost:8080

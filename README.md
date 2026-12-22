@@ -1,4 +1,4 @@
-# SpellCheck
+# SpellChecked
 
 **A fast, private spell checker whose engine is written in C.**
 
@@ -7,7 +7,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Dictionary](https://img.shields.io/badge/dictionary-85%2C000%2B%20words-blue)
 
-SpellCheck finds misspelled words, ranks up to five suggestions for each using
+SpellChecked finds misspelled words, ranks up to five suggestions for each using
 **Levenshtein edit distance**, and lets you fix them with one click. The spell-checking
 logic lives entirely in C; the website (HTML, CSS and JavaScript) only draws the interface.
 The same C code runs either as a small local web server or, compiled to WebAssembly,
@@ -50,12 +50,14 @@ directly in the visitor's browser, which is how the site is hosted as a static p
 
 **Website**
 
-- Live Input / Output panes: mistakes are underlined as you type (after the first check) and the corrected sentence appears beside them.
-- Click any highlighted word for suggestions, or use the issues list with **Ignore** and **Add to dictionary**.
-- **Fix all** applies the best suggestion everywhere; `Ctrl`+`Z` undoes it.
+- Input and Output panes: after you press **Check Spelling**, mistakes are underlined in the Input and the Output pane shows the text with the same mistakes marked, ready to be fixed.
+- Click any highlighted word for suggestions, or use the **Issues** list with **Ignore** and **Add to dictionary**. Picking a suggestion changes the word in the Output pane only; your Input text is never modified.
+- **Fix all** applies the best suggestion to every mistake in the Output pane.
+- Text is checked only when you press **Check Spelling**, never while you type.
 - Results dashboard: words checked, mistakes, correct words, accuracy and corrections made.
 - Interactive Levenshtein explorer that shows the real distance table computed by the C engine.
-- **Light and dark themes** with a liquid-glass look, switchable from the header menu and remembered between visits.
+- **Auto, Light and Dark themes** with a liquid-glass look. Auto (the default) follows your device setting and changes with it; the choice is switchable from the header menu and remembered between visits.
+- Soft pointer-following light and hover effects on desktop.
 - Fully responsive layout for phones, tablets and desktops.
 
 ---
@@ -120,12 +122,12 @@ $ ./spellcheck --check "Teh quick brwon fox"
 
 ## Using the website
 
-1. Type or paste text into **Input**, then press **Check Spelling** (or `Ctrl`+`Enter`, `Cmd`+`Enter` on macOS).
-2. Mistakes are underlined. Click a highlighted word to open its suggestions and click one to replace it.
-3. The **Output** pane shows the corrected text. Use **Copy Sentence** to copy it.
-4. The **Issues** list under the dashboard offers one-click suggestions, **Ignore** and **Add to dictionary** for every mistake.
-5. After the first check the text is re-checked automatically a moment after you stop typing.
-6. Use the **Light mode / Dark mode** item in the header menu to switch themes.
+1. Type or paste text into **Input**, then press **Check Spelling**. Nothing is checked until you do.
+2. Mistakes are underlined in the Input. Click a highlighted word to open its suggestions and click one to use it.
+3. The **Output** pane shows your text with the mistakes marked. Each suggestion you pick replaces that word here (the Input stays as you typed it). Use **Copy Sentence** to copy the Output.
+4. The **Issues** list appears first below the editor, followed by the results dashboard. It offers one-click suggestions, **Fix all**, **Ignore** and **Add to dictionary**.
+5. If you edit the Input after a check, press **Check Spelling** again to update the results.
+6. Choose **Auto**, **Light** or **Dark** in the header menu. Auto matches your device and is the default.
 
 The status pill above the editor shows which engine is running: *C engine online* (local server) or
 *C engine · WebAssembly* (static hosting).
@@ -272,8 +274,9 @@ The site is a single static page with no build step and no frameworks.
 - **Design language: liquid glass.** Translucent, blurred panes (`backdrop-filter`) with bright specular edges
   float over softly moving colour. Browsers without `backdrop-filter` get solid panels, and
   `prefers-reduced-motion` and `prefers-contrast` are respected.
-- **Themes.** Dark is the default. The light theme is a full re-skin driven by `html[data-theme="light"]`.
-  The choice is stored in `localStorage` and applied by a tiny inline script before first paint, so there is no flash.
+- **Themes.** Three modes: **Auto** (default), **Light** and **Dark**. Auto follows `prefers-color-scheme` and updates live when the device switches.
+  The light theme is a full re-skin driven by `html[data-theme="light"]`. An explicit choice is stored in `localStorage` (Auto stores nothing)
+  and the theme is applied by a tiny inline script before first paint, so there is no flash.
 - **Responsive layout.** Type and spacing scale fluidly with `clamp()`.
 
   | Screen | Behaviour |
@@ -302,13 +305,13 @@ spellchecked/
 ├── Makefile               Linux / macOS build
 ├── build.bat              Windows build
 ├── build-wasm.sh          rebuilds web/engine.wasm
-├── netlify.toml           Netlify settings (publishes the web/ folder)
+├── netlify.toml           leftover Netlify settings (not used on Vercel; safe to delete)
 └── web/                   the complete static website
     ├── index.html
     ├── css/style.css      styles: dark and light themes, glass effects, responsive rules
     ├── js/app.js          user interface only
     ├── js/engine.js       connects the page to the C engine (server or WebAssembly)
-    ├── js/theme.js        light / dark toggle
+    ├── js/theme.js        Auto / Light / Dark theme switch
     ├── engine.wasm        the C engine compiled to WebAssembly
     ├── dictionary.txt     copy of ../dictionary.txt for the WebAssembly build
     └── favicon.svg
@@ -330,13 +333,16 @@ Created at run time: `user_words.txt` (words saved with "Add to dictionary" in s
 
 ## Deployment
 
-### Static hosting on Netlify
+### Static hosting on Vercel
 
-Netlify cannot run the `./spellcheck` server, so the site uses the WebAssembly build of the same C code.
+Vercel hosts static files, not the `./spellcheck` server, so the site uses the WebAssembly build of the same C code.
+No build step is needed.
 
 1. Push the repository to GitHub. Make sure `web/engine.wasm` and `web/dictionary.txt` are included.
-2. On Netlify choose **Add new site → Import an existing project → GitHub** and select the repository.
-3. Leave the build command empty. The publish directory is `web` (already set in `netlify.toml`).
+2. In Vercel choose **Add New → Project**, import the GitHub repository and set **Framework Preset** to **Other**.
+3. Point Vercel at the site folder, either way works:
+   - set **Root Directory** to `web` and leave the build command empty, or
+   - keep the root and set **Output Directory** to `web`, with the build command empty.
 4. Deploy. Every push to the main branch redeploys automatically.
 
 ### Rebuilding the WebAssembly engine
@@ -367,7 +373,7 @@ Open <http://localhost:8000>. The status pill should read *C engine · WebAssemb
 | "Could not use port 8080" | Another program is using it; start with `./spellcheck --port 8081`. |
 | `gcc: command not found` on Windows | Install MSYS2 or MinGW-w64 and add its `bin` folder to `PATH`. |
 | A correct name is underlined | Click it and choose **Add to dictionary**. |
-| Theme resets on every visit | The browser is blocking `localStorage` (for example private mode); the toggle still works for the current visit. |
+| Theme choice is forgotten | The browser is blocking `localStorage` (for example private mode); the switch still works for the current visit. |
 
 ---
 
