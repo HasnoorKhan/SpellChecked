@@ -1229,3 +1229,13 @@ html[data-theme="light"] .footer-card { box-shadow: var(--g-shadow); }
 /* the glass saturation boost was shifting violet toward magenta and teal toward neon: keep it gentle */
 html[data-theme="light"] { --g-blur: blur(26px) saturate(170%) brightness(1.02); }
 @media (max-width: 640px) { html[data-theme="light"] { --g-blur: blur(16px) saturate(170%) brightness(1.02); } }
+
+/* ---------- light theme: make the background grid visible ---------- */
+html[data-theme="light"] .bg-grid {
+  opacity: 1;
+  background-image:
+    linear-gradient(rgba(67,56,202,.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(67,56,202,.16) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(ellipse 95% 75% at 50% 25%, #000 35%, transparent 95%);
+          mask-image: radial-gradient(ellipse 95% 75% at 50% 25%, #000 35%, transparent 95%);
+}
