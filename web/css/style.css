@@ -1157,3 +1157,75 @@ html[data-theme="light"] .nav-links a.active { background: rgba(99,102,241,.18);
   .glass .foot-actions { width: 100%; justify-content: flex-start; gap: 4px; }
   .glass .foot-actions .ghost { flex: 0 0 auto; justify-content: flex-start; padding-left: 0; padding-right: 14px; }
 }
+
+
+/* ==========================================================================
+   ROUND 5 (light theme): one clean border, no fixed corner tint,
+   far less pink, far less white
+   ========================================================================== */
+html[data-theme="light"] {
+  /* a single thin indigo hairline instead of stacked white / pink / violet rims */
+  --g-border: rgba(79,70,229,.24);
+  --g-shadow:
+    0 22px 48px -26px rgba(67,56,202,.42),
+    inset 0 1px 0 rgba(255,255,255,.32);
+  /* clearer glass: much less white in the fill */
+  --g-fill: linear-gradient(135deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.07) 50%, rgba(255,255,255,.15) 100%);
+  --g-fill-soft: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.05) 55%, rgba(255,255,255,.11));
+  --spot: rgba(255,255,255,.42);
+}
+
+/* background: violet / blue / teal / indigo, with the pink and the yellow removed */
+html[data-theme="light"] body {
+  background:
+    radial-gradient(58% 50% at 8% 4%,   rgba(139,92,246,.95),  transparent 64%),
+    radial-gradient(50% 46% at 94% 14%, rgba(56,189,248,.90),  transparent 64%),
+    radial-gradient(54% 50% at 84% 98%, rgba(99,102,241,.85),  transparent 64%),
+    radial-gradient(46% 46% at 4% 90%,  rgba(45,212,191,.75),  transparent 64%),
+    linear-gradient(180deg, #ece9ff 0%, #e0e8ff 100%);
+  background-attachment: fixed;
+}
+html[data-theme="light"] .glow-a { background: radial-gradient(circle, rgba(109,40,217,.70), transparent 68%); }
+html[data-theme="light"] .glow-b { background: radial-gradient(circle, rgba(14,165,233,.62), transparent 68%); }
+html[data-theme="light"] body::before { background: radial-gradient(circle, rgba(20,184,166,.50), transparent 70%); }
+html[data-theme="light"] body::after  { background: radial-gradient(circle, rgba(79,70,229,.50), transparent 70%); }
+
+/* sheen: only a soft top-left light and the pointer spotlight. The bottom-right colour patch is gone. */
+html[data-theme="light"] .glass::after, html[data-theme="light"] .fcard::after, html[data-theme="light"] .explorer::after,
+html[data-theme="light"] .arch::after, html[data-theme="light"] .footer-card::after, html[data-theme="light"] .stat::after,
+html[data-theme="light"] .step::after, html[data-theme="light"] .issue::after {
+  background:
+    radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), var(--spot), transparent 65%),
+    radial-gradient(110% 60% at 0% 0%, rgba(255,255,255,.18), transparent 55%);
+}
+/* same for dark mode: no fixed corner colour patch */
+.glass::after, .fcard::after, .explorer::after, .arch::after, .footer-card::after, .stat::after, .step::after, .issue::after {
+  background:
+    radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), var(--spot), transparent 65%),
+    radial-gradient(110% 60% at 0% 0%, rgba(255,255,255,.05), transparent 55%);
+}
+
+/* remove the white lines and white fills on inner parts */
+html[data-theme="light"] .nav { background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.12) 55%, rgba(255,255,255,.24)); box-shadow: var(--g-shadow); }
+html[data-theme="light"] .glass > header, html[data-theme="light"] .glass > footer { background: rgba(255,255,255,.07); border-color: rgba(79,70,229,.16); }
+html[data-theme="light"] .issue, html[data-theme="light"] .arch-node, html[data-theme="light"] .lev-table td { box-shadow: none; border-color: rgba(79,70,229,.18); }
+html[data-theme="light"] .btn-secondary, html[data-theme="light"] .engine-pill, html[data-theme="light"] .chip,
+html[data-theme="light"] .lev-examples button, html[data-theme="light"] .footer-tags span { box-shadow: none; }
+html[data-theme="light"] .btn-secondary { background: rgba(255,255,255,.22); border-color: rgba(79,70,229,.28); }
+html[data-theme="light"] .btn-secondary:hover { background: rgba(255,255,255,.4); }
+html[data-theme="light"] .theme-switch { box-shadow: none; background: rgba(255,255,255,.14); }
+html[data-theme="light"] .explorer-form input { background: rgba(255,255,255,.28); border-color: rgba(79,70,229,.28); box-shadow: none; }
+html[data-theme="light"] .arch-link span { background: rgba(255,255,255,.4); }
+html[data-theme="light"] .fcard:hover { border-color: rgba(79,70,229,.5); box-shadow: var(--g-shadow), 0 28px 56px -24px rgba(99,70,241,.5); }
+html[data-theme="light"] .pop, html[data-theme="light"] .toast { background: linear-gradient(135deg, rgba(255,255,255,.80), rgba(238,240,255,.72)); border-color: rgba(79,70,229,.24); }
+
+/* remaining pink -> violet / indigo */
+html[data-theme="light"] .grad { background-image: linear-gradient(90deg, #3730a3 0%, #6d28d9 55%, #7c3aed 100%); }
+html[data-theme="light"] .bar i { background: linear-gradient(90deg, #4f46e5, #8b5cf6); }
+html[data-theme="light"] .ficon { background: linear-gradient(145deg, rgba(99,102,241,.5), rgba(139,92,246,.28)); border-color: rgba(99,102,241,.5); box-shadow: none; }
+html[data-theme="light"] .stat.accent { background: linear-gradient(150deg, rgba(99,102,241,.45), rgba(139,92,246,.2)); border-color: rgba(99,102,241,.55); }
+html[data-theme="light"] .arch-node.n2 { background: linear-gradient(135deg, rgba(99,102,241,.45), rgba(139,92,246,.18)); }
+html[data-theme="light"] .footer-card { box-shadow: var(--g-shadow); }
+/* the glass saturation boost was shifting violet toward magenta and teal toward neon: keep it gentle */
+html[data-theme="light"] { --g-blur: blur(26px) saturate(170%) brightness(1.02); }
+@media (max-width: 640px) { html[data-theme="light"] { --g-blur: blur(16px) saturate(170%) brightness(1.02); } }
