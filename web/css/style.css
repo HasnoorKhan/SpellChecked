@@ -1239,14 +1239,18 @@ html[data-theme="light"] .bg-grid {
 }
 
 /* ---------- grid lines inside the glass boxes (both themes) ----------
-   The page grid sits behind the blurred glass, so the blur hides it. This puts a faint grid
-   on the boxes themselves, on top of the normal glass fill. */
-:root { --g-grid: repeating-linear-gradient(0deg, rgba(255,255,255,.075) 0 1px, transparent 1px 40px),
-                  repeating-linear-gradient(90deg, rgba(255,255,255,.075) 0 1px, transparent 1px 40px); }
-html[data-theme="light"] { --g-grid: repeating-linear-gradient(0deg, rgba(67,56,202,.15) 0 1px, transparent 1px 40px),
-                                     repeating-linear-gradient(90deg, rgba(67,56,202,.15) 0 1px, transparent 1px 40px); }
+   The page grid sits behind the blurred glass, so the blur hides it. This puts the same grid
+   on the boxes themselves, on top of the normal glass fill. It uses the same 56px size as the page
+   grid, and js/app.js sets --gx / --gy on each box so the lines continue the page grid exactly. */
+:root { --g-grid: linear-gradient(rgba(255,255,255,.075) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(255,255,255,.075) 1px, transparent 1px); }
+html[data-theme="light"] { --g-grid: linear-gradient(rgba(67,56,202,.15) 1px, transparent 1px),
+                                     linear-gradient(90deg, rgba(67,56,202,.15) 1px, transparent 1px); }
 .glass, .glass.out, .fcard, .fcard:hover, .step, .stat:not(.accent), .explorer, .arch, .footer-card {
-  background-image: var(--g-grid), var(--g-fill); background-size: auto;
+  background-image: var(--g-grid), var(--g-fill);
+  background-size: 56px 56px, 56px 56px, auto;
+  background-attachment: scroll;
+  background-position: var(--gx, 0) var(--gy, 0), var(--gx, 0) var(--gy, 0), 0 0;
 }
 
 /* ---------- phone: Check Spelling on the right ---------- */

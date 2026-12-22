@@ -601,6 +601,30 @@
     document.documentElement.addEventListener('pointerleave', () => { glow.classList.remove('on'); release(); });
   }
 
+  /* ------------------------------------------------ glass grid alignment
+     The glass boxes draw the same 56px grid as the page background. Each box is told where it sits
+     on screen (--gx / --gy) so its grid lines continue the page grid exactly, also while scrolling. */
+  (function alignGrid() {
+    const BOXES = '.glass, .fcard, .step, .stat:not(.accent), .explorer, .arch, .footer-card';
+    let queued = false;
+    function sync() {
+      queued = false;
+      document.querySelectorAll(BOXES).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--gx', (-(r.left + el.clientLeft)) + 'px');
+        el.style.setProperty('--gy', (-(r.top + el.clientTop)) + 'px');
+      });
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(sync); } }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    document.addEventListener('transitionend', queue, true);
+    document.addEventListener('animationend', queue, true);
+    if (window.ResizeObserver) new ResizeObserver(queue).observe(document.body);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+    queue();
+  })();
+
   /* ---------------------------------------------------------------- boot */
   renderIssues();
   updateCounts();
