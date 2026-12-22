@@ -305,7 +305,6 @@ spellchecked/
 ├── Makefile               Linux / macOS build
 ├── build.bat              Windows build
 ├── build-wasm.sh          rebuilds web/engine.wasm
-├── netlify.toml           leftover Netlify settings (not used on Vercel; safe to delete)
 └── web/                   the complete static website
     ├── index.html
     ├── css/style.css      styles: dark and light themes, glass effects, responsive rules
