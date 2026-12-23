@@ -1333,3 +1333,8 @@ html[data-theme="light"] .glass .foot-actions .ghost:hover, html[data-theme="lig
   .glass .foot-actions .ghost { padding: 8px 10px; }
   .glass > footer { padding: 10px 14px; }
 }
+
+/* ---------- no browser blue tap flash; own neutral pressed state instead ---------- */
+a, button, input, textarea, select, summary, [role="button"], label { -webkit-tap-highlight-color: transparent; }
+.glass .foot-actions .ghost:active, .to-top:active { background: rgba(255,255,255,.2); }
+html[data-theme="light"] .glass .foot-actions .ghost:active, html[data-theme="light"] .to-top:active { background: rgba(70,60,200,.2); }
