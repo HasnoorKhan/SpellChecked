@@ -1338,3 +1338,13 @@ html[data-theme="light"] .glass .foot-actions .ghost:hover, html[data-theme="lig
 a, button, input, textarea, select, summary, [role="button"], label { -webkit-tap-highlight-color: transparent; }
 .glass .foot-actions .ghost:active, .to-top:active { background: rgba(255,255,255,.2); }
 html[data-theme="light"] .glass .foot-actions .ghost:active, html[data-theme="light"] .to-top:active { background: rgba(70,60,200,.2); }
+
+/* ---------- press-back effect on every button ---------- */
+button, .btn, .ghost, .tool, .chip, .to-top, .nav-toggle, .theme-switch, .theme-toggle, .fix-all, a.btn {
+  transition: transform .12s cubic-bezier(.3,.7,.4,1), background .15s, color .2s, box-shadow .2s, opacity .15s;
+}
+button:not([disabled]):active, .btn:active, .ghost:active, .tool:active, .chip:active, .to-top:active,
+.nav-toggle:active, .theme-switch:active, .theme-toggle:active, .fix-all:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) {
+  button:active, .btn:active, .ghost:active, .to-top:active { transform: none; }
+}
