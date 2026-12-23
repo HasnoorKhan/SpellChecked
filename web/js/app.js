@@ -140,11 +140,12 @@
     el.checkLabel.textContent = busy ? 'Checking…' : 'Check Spelling';
   }
 
+  const TOUCH = window.matchMedia('(pointer: coarse)').matches;
   async function runCheck(manual) {
     const text = el.editor.value;
 
     if (!text.trim()) {
-      if (manual) { toast('Type or paste some text first.', 'warn'); el.editor.focus(); }
+      if (manual) { toast('Type or paste some text first.', 'warn'); if (!TOUCH) el.editor.focus(); }
       resetResults();
       return false;
     }
@@ -484,14 +485,16 @@
     }
   });
 
-  el.checkBtn.addEventListener('click', () => runCheck(true));
+  el.checkBtn.addEventListener('click', () => { if (TOUCH) el.editor.blur(); runCheck(true); });
   el.fixAll.addEventListener('click', fixAll);
 
   el.clearBtn.addEventListener('click', () => {
-    el.editor.focus();
-    el.editor.select();
     let ok = false;
-    try { ok = document.execCommand('delete'); } catch (_) { ok = false; }
+    if (!TOUCH) {                                     // on phones focusing the box would pop the keyboard up
+      el.editor.focus();
+      el.editor.select();
+      try { ok = document.execCommand('delete'); } catch (_) { ok = false; }
+    }
     if (!ok) { el.editor.value = ''; el.editor.dispatchEvent(new Event('input', { bubbles: true })); }
     resetResults();
     updateCounts(); autosize();
