@@ -1348,3 +1348,13 @@ button:not([disabled]):active, .btn:active, .ghost:active, .tool:active, .chip:a
 @media (prefers-reduced-motion: reduce) {
   button:active, .btn:active, .ghost:active, .to-top:active { transform: none; }
 }
+
+/* ---------- one identical press-back for every clickable control (matches Copy Sentence) ---------- */
+a, button, summary, [role="button"], .btn, .ghost, .tool, .chip, .to-top, .nav-toggle, .theme-switch, .theme-toggle, .fix-all,
+.pop-foot button, .lev-examples button, .pop-x {
+  transition: transform .15s cubic-bezier(.3,.7,.4,1), background .15s, color .2s, box-shadow .2s, opacity .15s, border-color .2s;
+}
+button:not([disabled]):active, a:active, summary:active, [role="button"]:active, .btn:active, .ghost:active, .tool:active, .chip:active,
+.to-top:active, .nav-toggle:active, .theme-switch:active, .theme-toggle:active, .fix-all:active, .pop-foot button:active,
+.lev-examples button:active, .pop-x:active { transform: scale(.96) !important; }
+@media (prefers-reduced-motion: reduce) { button:active, a:active, .ghost:active, .btn:active { transform: none !important; } }
