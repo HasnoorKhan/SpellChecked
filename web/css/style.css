@@ -1300,7 +1300,8 @@ html[data-theme="dark"] .bg-grid {
 
 /* ---------- phones: button highlights get even padding; text still lines up on the left ---------- */
 @media (max-width: 640px) {
-  .glass .foot-actions { margin-left: -12px; width: calc(100% + 24px); }
+  .glass .foot-actions { margin-left: -12px; width: calc(100% + 12px); }
+  .glass .foot-actions #checkBtn { padding-right: 12px; margin-right: 0; }
   .glass .foot-actions .ghost { padding: 8px 12px; }
   .to-top { margin: 0 0 0 -12px; padding: 6px 12px; }
 }
