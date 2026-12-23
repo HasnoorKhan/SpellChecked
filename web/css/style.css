@@ -1326,3 +1326,10 @@ html[data-theme="light"] .glass .foot-actions .ghost:hover, html[data-theme="lig
   .glass .foot-actions .ghost { padding: 8px 12px; }
   .to-top { margin: 0; padding: 6px 12px; }
 }
+
+/* ---------- mid widths: a clear gap between the highlighted footer buttons ---------- */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .glass .foot-actions { gap: 8px; }
+  .glass .foot-actions .ghost { padding: 8px 10px; }
+  .glass > footer { padding: 10px 14px; }
+}
