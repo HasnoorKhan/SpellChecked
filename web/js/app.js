@@ -618,8 +618,8 @@
       document.querySelectorAll(BOXES).forEach((el) => {
         const r = el.getBoundingClientRect();
         if (!r.width) return;                            // hidden box: nothing to align yet
-        el.style.setProperty('--gx', snap(x0 - (snap(r.left) - g.left + el.clientLeft)) + 'px');
-        el.style.setProperty('--gy', snap(-(snap(r.top) - g.top + el.clientTop)) + 'px');
+        el.style.setProperty('--gx', snap(x0 - (snap(r.left - g.left) + el.clientLeft)) + 'px');
+        el.style.setProperty('--gy', snap(-(snap(r.top - g.top) + el.clientTop)) + 'px');
       });
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(sync); } }
