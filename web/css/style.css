@@ -63,7 +63,7 @@ code, kbd { font-family: var(--mono); }
    stay locked to it with no scroll tracking. */
 body { position: relative; }
 .bg-grid {
-  position: absolute; inset: 0; z-index: -3; pointer-events: none;
+  position: absolute; inset: -560px 0 0 0; z-index: -3; pointer-events: none;   /* runs past the top (overscroll) and bottom so the lines never seem to stop */
   background-image:
     linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
