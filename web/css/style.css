@@ -1291,3 +1291,25 @@ html[data-theme="dark"] .stat.accent, html[data-theme="dark"] .ficon { filter: s
     box-shadow: var(--g-shadow), 0 24px 50px -24px rgba(60,64,130,.45);
   }
 }
+
+/* ---------- grid: centred (symmetrical) and clearer in dark mode ---------- */
+.bg-grid { background-position: 50% 0, 50% 0; }
+html[data-theme="dark"] .bg-grid {
+  background-image: linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+}
+
+/* ---------- phones: button highlights get even padding; text still lines up on the left ---------- */
+@media (max-width: 640px) {
+  .glass .foot-actions { margin-left: -12px; width: calc(100% + 24px); }
+  .glass .foot-actions .ghost { padding: 8px 12px; }
+  .to-top { margin: 0 0 0 -12px; padding: 6px 12px; }
+}
+
+/* ---------- mid widths (desktop mode on a phone): both footers stay on one line ---------- */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .glass > footer { flex-wrap: nowrap; padding: 10px 12px; gap: 6px; }
+  .glass .meta { gap: 6px; font-size: 14px; white-space: nowrap; }
+  .glass .meta:has(#charCount) i, .glass .meta span:has(#charCount) { display: none; }
+  .glass .foot-actions { flex-wrap: nowrap; gap: 0; width: auto; }
+  .glass .foot-actions .ghost { padding: 8px 9px; font-size: 14px; gap: 6px; white-space: nowrap; flex: 0 0 auto; }
+}

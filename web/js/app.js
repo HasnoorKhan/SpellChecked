@@ -613,10 +613,11 @@
     function sync() {
       queued = false;
       const g = grid.getBoundingClientRect();
+      const x0 = (g.width - 56) / 2;                     // the page grid is centred, so it is symmetrical on every screen
       document.querySelectorAll(BOXES).forEach((el) => {
         const r = el.getBoundingClientRect();
         if (!r.width) return;                            // hidden box: nothing to align yet
-        el.style.setProperty('--gx', (-(r.left - g.left + el.clientLeft)) + 'px');
+        el.style.setProperty('--gx', (x0 - (r.left - g.left + el.clientLeft)) + 'px');
         el.style.setProperty('--gy', (-(r.top - g.top + el.clientTop)) + 'px');
       });
     }
