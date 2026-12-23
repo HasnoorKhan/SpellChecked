@@ -613,12 +613,13 @@
     function sync() {
       queued = false;
       const g = grid.getBoundingClientRect();
-      const x0 = Math.round((g.width - 56) / 2); grid.style.backgroundPosition = x0 + 'px 0, ' + x0 + 'px 0';                     // the page grid is centred, so it is symmetrical on every screen
+      const d = window.devicePixelRatio || 1, snap = (v) => Math.round(v * d) / d;
+      const x0 = snap((g.width - 56) / 2); grid.style.backgroundPosition = x0 + 'px 0, ' + x0 + 'px 0';                     // the page grid is centred, so it is symmetrical on every screen
       document.querySelectorAll(BOXES).forEach((el) => {
         const r = el.getBoundingClientRect();
         if (!r.width) return;                            // hidden box: nothing to align yet
-        el.style.setProperty('--gx', (x0 - (Math.round(r.left) - Math.round(g.left) + el.clientLeft)) + 'px');
-        el.style.setProperty('--gy', (-(Math.round(r.top) - Math.round(g.top) + el.clientTop)) + 'px');
+        el.style.setProperty('--gx', snap(x0 - (snap(r.left) - g.left + el.clientLeft)) + 'px');
+        el.style.setProperty('--gy', snap(-(snap(r.top) - g.top + el.clientTop)) + 'px');
       });
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(sync); } }
