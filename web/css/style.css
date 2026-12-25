@@ -1241,10 +1241,10 @@ html[data-theme="light"] .bg-grid {
    The page grid sits behind the blurred glass, so the blur hides it. This puts the same grid
    on the boxes themselves, on top of the normal glass fill. It uses the same 56px size as the page
    grid, and js/app.js sets --gx / --gy on each box so the lines continue the page grid exactly. */
-:root { --g-grid: linear-gradient(rgba(255,255,255,.075) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(255,255,255,.075) 1px, transparent 1px); }
-html[data-theme="light"] { --g-grid: linear-gradient(rgba(67,56,202,.15) 1px, transparent 1px),
-                                     linear-gradient(90deg, rgba(67,56,202,.15) 1px, transparent 1px); }
+:root { --g-grid: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); }
+html[data-theme="light"] { --g-grid: linear-gradient(rgba(67,56,202,.08) 1px, transparent 1px),
+                                     linear-gradient(90deg, rgba(67,56,202,.08) 1px, transparent 1px); }
 .glass, .glass.out, .fcard, .fcard:hover, .step, .stat:not(.accent), .explorer, .arch, .footer-card {
   background-image: var(--g-grid), var(--g-fill);
   background-size: 56px 56px, 56px 56px, auto;
