@@ -16,6 +16,7 @@
 
   /* ---------------------------------------------------------------- state */
   const state = {
+    issueLimit: 150,     // issue cards drawn so far (keeps huge texts fast)
     result: null,        // last JSON from the C engine
     resultText: '',      // the exact text that result belongs to
     errors: [],          // [{start, end, word, sug[]}] positions inside resultText
@@ -153,10 +154,11 @@
     const seq = ++state.seq;
     setBusy(true);
     try {
-      const data = await Engine.check(text);
+      let data = await Engine.check(text);
       if (seq !== state.seq) return false;           // a newer check has started
       if (el.editor.value !== text) return false;    // the user kept typing
 
+      data = refine(text, data);
       applyResult(text, data, manual);
       if (!state.online) pingEngine();
       if (manual) {
@@ -187,6 +189,29 @@
     el.hint.textContent = msg;
   }
 
+  /* Words the engine flags but a spell checker should leave alone: parts of hyphenated or
+     snake_case words, camelCase / mixed-case names (iPhone), text inside <tags>, handles and paths. */
+  function refine(text, data) {
+    const segs = [], keep = [];
+    let pos = 0, carry = '', skipped = 0;
+    for (const seg of data.segments) {
+      const start = pos + seg.pre.length, end = start + seg.word.length;
+      pos = end;
+      const before = text[start - 1] || '', after = text[end] || '';
+      const lt = text.lastIndexOf('<', start), gt = text.lastIndexOf('>', start);
+      const inTag = lt > gt && text.indexOf('>', end) !== -1;
+      const skip = /[-_@\/#]/.test(before) || /[-_@\/]/.test(after) && /[A-Za-z]/.test(text[end + 1] || '') ||
+        /[a-z][A-Z]/.test(seg.word) || inTag;
+      if (skip) { carry += seg.pre + seg.word; skipped++; continue; }
+      segs.push({ ...seg, pre: carry + seg.pre });
+      carry = '';
+    }
+    if (!skipped) return data;
+    const st = data.stats, errors = st.errors - skipped;
+    return { ...data, segments: segs, tail: carry + data.tail,
+      stats: { ...st, errors, correct: st.correct + skipped, accuracy: st.words ? Math.round((1 - errors / st.words) * 1000) / 10 : 100 } };
+  }
+
   function applyResult(text, data, manual) {
     // Rebuild positions from the segments the C engine returned.
     const errors = [];
@@ -199,6 +224,7 @@
     }
     rebuilt += data.tail;
 
+    state.issueLimit = 150;
     state.result = data;
     state.resultText = text;
     state.errors = rebuilt === text ? errors : [];   // safety net: never highlight the wrong place
@@ -268,7 +294,8 @@
     el.fixAll.disabled = !state.errors.some((e) => e.sug.length);
 
     const frag = document.createDocumentFragment();
-    state.errors.forEach((e, i) => {
+    const shown = Math.min(state.errors.length, state.issueLimit);
+    state.errors.slice(0, shown).forEach((e, i) => {
       const card = document.createElement('div');
       card.className = 'issue';
       card.dataset.i = i;
@@ -283,6 +310,12 @@
         `<button class="linkbtn" data-act="add">Add to dictionary</button></div>`;
       frag.appendChild(card);
     });
+    if (shown < state.errors.length) {
+      const more = document.createElement('div');
+      more.className = 'issue more';
+      more.innerHTML = `<button class="linkbtn" data-act="more">Show ${nf.format(Math.min(150, state.errors.length - shown))} more (${nf.format(state.errors.length - shown)} hidden)</button>`;
+      frag.appendChild(more);
+    }
     list.appendChild(frag);
   }
 
@@ -325,9 +358,8 @@
     });
     box.innerHTML = html + esc(r.tail);
 
-    const resolved = state.picks.filter((p) => p != null).length;
-    $('#wrongCount').textContent = nf.format(r.stats.errors - resolved);
-    $('#rightCount').textContent = nf.format(r.stats.correct + resolved);
+    $('#wrongCount').textContent = nf.format(r.stats.errors);
+    $('#rightCount').textContent = nf.format(r.stats.correct);
     $('#totalCount').textContent = nf.format(r.stats.words);
     animateNumber($('#stFixed'), state.touched.size);
   }
@@ -465,6 +497,7 @@
   el.issues.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
+    if (btn.dataset.act === 'more') { state.issueLimit += 150; renderIssues(); return; }
     const i = +btn.closest('.issue').dataset.i;
     const err = state.errors[i];
     if (!err) return;

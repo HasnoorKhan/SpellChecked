@@ -17,6 +17,14 @@
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="canonical" href="https://spellchecked.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SpellChecked">
+  <meta property="og:title" content="SpellChecked – Write Better. Spell Smarter.">
+  <meta property="og:description" content="A fast, private spell checker powered by a hand-written C engine. No login, no paid APIs.">
+  <meta property="og:url" content="https://spellchecked.vercel.app/">
+  <meta property="og:image" content="https://spellchecked.vercel.app/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -137,7 +145,7 @@
       <div>
         <strong>The C engine couldn't be loaded.</strong>
         Running locally? Start <code>spellcheck.exe</code> (or <code>./spellcheck</code>) and open
-        <a href="http://localhost:8080">http://localhost:8080</a>.
+        <code>http://localhost:8080</code>.
         Hosted? Make sure <code>engine.wasm</code> and <code>dictionary.txt</code> were uploaded next to <code>index.html</code>.
       </div>
     </div>
@@ -362,7 +370,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Why SpellChecked</h4>
+          <h3>Why SpellChecked</h3>
           <ul class="footer-list">
             <li><svg class="ic"><use href="#i-check"/></svg> No login or sign-up</li>
             <li><svg class="ic"><use href="#i-check"/></svg> No paid APIs or tracking</li>
@@ -372,7 +380,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Built with</h4>
+          <h3>Built with</h3>
           <div class="footer-tags">
             <span>C (C11)</span><span>WebAssembly</span><span>HTML5</span><span>CSS3</span><span>JavaScript</span>
           </div>
@@ -402,5 +410,6 @@
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>
 <script src="js/theme.js"></script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

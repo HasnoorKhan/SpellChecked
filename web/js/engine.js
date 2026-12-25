@@ -120,6 +120,9 @@ const Engine = (() => {
     if (initPromise) return initPromise;
     initPromise = (async () => {
       try {
+        // only a local ./spellcheck server has /api; on a hosted site go straight to WebAssembly (no 404)
+        const local = /^(localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname) || location.protocol === 'file:';
+        if (!local) throw new Error('hosted');
         const info = await serverCall('/api/info');
         mode = 'server'; wordCount = info.words;
       } catch (_) {
