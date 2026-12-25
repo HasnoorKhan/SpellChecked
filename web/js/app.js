@@ -680,6 +680,9 @@
     queue();
   })();
 
+  // SVG refraction inside backdrop-filter only works in Chromium; other browsers keep the plain blur
+  if (/Chrome\//.test(navigator.userAgent)) document.documentElement.classList.add('refract');
+
   /* ---------------------------------------------------------------- boot */
   renderIssues();
   updateCounts();
