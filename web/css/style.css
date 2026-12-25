@@ -1391,3 +1391,6 @@ html[data-theme="light"] .glass { --g-grid: linear-gradient(180deg, transparent 
 .glass, .glass.out, .fcard, .fcard:hover, .step, .stat:not(.accent), .explorer, .arch, .footer-card {
   background-position: calc(var(--gx, 0px) - 28px) calc(var(--gy, 0px) - 28px), calc(var(--gx, 0px) - 28px) calc(var(--gy, 0px) - 28px), 0 0;
 }
+
+/* ---------- boxes with an inner grid must not move on hover (the lines would slide against the page grid) ---------- */
+.fcard:hover, .stat:hover, .step:hover, .glass:hover, .explorer:hover, .arch:hover, .footer-card:hover { transform: none; }
