@@ -1402,3 +1402,7 @@ html[data-theme="light"] .nav::after { background-image: linear-gradient(180deg,
 /* ---------- Input / Output terminals: same soft grid as every other glass box ---------- */
 .glass { --g-grid: linear-gradient(180deg, transparent 23px, rgba(255,255,255,.043) 27.5px, rgba(255,255,255,.043) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.043) 27.5px, rgba(255,255,255,.043) 28.5px, transparent 33px); }
 html[data-theme="light"] .glass { --g-grid: linear-gradient(180deg, transparent 23px, rgba(67,56,202,.085) 27.5px, rgba(67,56,202,.085) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(67,56,202,.085) 27.5px, rgba(67,56,202,.085) 28.5px, transparent 33px); }
+
+/* ---------- top bar grid matches the boxes (it was brighter and chunkier) ---------- */
+.nav::after { background-image: linear-gradient(180deg, transparent 23px, rgba(255,255,255,.05) 27.5px, rgba(255,255,255,.05) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.05) 27.5px, rgba(255,255,255,.05) 28.5px, transparent 33px); }
+html[data-theme="light"] .nav::after { background-image: linear-gradient(180deg, transparent 23px, rgba(67,56,202,.095) 27.5px, rgba(67,56,202,.095) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(67,56,202,.095) 27.5px, rgba(67,56,202,.095) 28.5px, transparent 33px); }
