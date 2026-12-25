@@ -1362,3 +1362,17 @@ button:not([disabled]):active, a:active, summary:active, [role="button"]:active,
 /* long issue lists: only paint the cards that are on screen; 'show more' row */
 .issue { content-visibility: auto; contain-intrinsic-size: auto 150px; }
 .issue.more { grid-column: 1 / -1; text-align: center; animation: none; }
+
+/* ---------- grid: clearer in the top bar, fainter in the Input / Output terminals ---------- */
+.nav { position: sticky; }
+.nav::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(rgba(255,255,255,.085) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.085) 1px, transparent 1px);
+  background-size: 56px 56px; background-position: var(--gx, 0) var(--gy, 0);
+}
+html[data-theme="light"] .nav::after {
+  background-image: linear-gradient(rgba(67,56,202,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(67,56,202,.14) 1px, transparent 1px);
+}
+.nav-inner { position: relative; z-index: 1; }
+.glass { --g-grid: linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px); }
+html[data-theme="light"] .glass { --g-grid: linear-gradient(rgba(67,56,202,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(67,56,202,.045) 1px, transparent 1px); }

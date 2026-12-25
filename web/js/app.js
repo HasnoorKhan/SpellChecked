@@ -642,7 +642,7 @@
      page. Each box gets --gx / --gy = its position inside .bg-grid, so its lines continue the page grid.
      Both move together while scrolling, so nothing has to be updated on scroll. */
   (function alignGrid() {
-    const BOXES = '.glass, .fcard, .step, .stat:not(.accent), .explorer, .arch, .footer-card';
+    const BOXES = '.glass, .fcard, .step, .stat:not(.accent), .explorer, .arch, .footer-card, .nav';
     const grid = document.querySelector('.bg-grid');
     if (!grid) return;
     let queued = false;
@@ -660,6 +660,7 @@
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(sync); } }
     window.addEventListener('resize', queue);
+    window.addEventListener('scroll', queue, { passive: true });   // the sticky top bar moves over the page grid
     document.addEventListener('transitionend', queue, true);
     document.addEventListener('animationend', queue, true);
     if (window.ResizeObserver) new ResizeObserver(queue).observe(document.body);
