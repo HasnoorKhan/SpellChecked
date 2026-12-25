@@ -1381,3 +1381,13 @@ html[data-theme="light"] .glass { --g-grid: linear-gradient(rgba(67,56,202,.045)
    The boxes used to paint their own white/lavender spot on top of the page bloom, so the colour
    changed at a box edge. The boxes now just let the page bloom shine through their glass. */
 .glass, .fcard, .step, .stat, .explorer, .arch, .issue, .footer-card, .nav { --spot: transparent; }
+
+/* ---------- soft (blurred) grid lines inside the glass boxes ----------
+   each line is a 1px core with a 5px feathered edge, centred in its tile; the tile is shifted by 28px to compensate */
+:root { --g-grid: linear-gradient(180deg, transparent 23px, rgba(255,255,255,.045) 27.5px, rgba(255,255,255,.045) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.045) 27.5px, rgba(255,255,255,.045) 28.5px, transparent 33px); }
+html[data-theme="light"] { --g-grid: linear-gradient(180deg, transparent 23px, rgba(67,56,202,.085) 27.5px, rgba(67,56,202,.085) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(67,56,202,.085) 27.5px, rgba(67,56,202,.085) 28.5px, transparent 33px); }
+.glass { --g-grid: linear-gradient(180deg, transparent 23px, rgba(255,255,255,.026) 27.5px, rgba(255,255,255,.026) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.026) 27.5px, rgba(255,255,255,.026) 28.5px, transparent 33px); }
+html[data-theme="light"] .glass { --g-grid: linear-gradient(180deg, transparent 23px, rgba(67,56,202,.05) 27.5px, rgba(67,56,202,.05) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(67,56,202,.05) 27.5px, rgba(67,56,202,.05) 28.5px, transparent 33px); }
+.glass, .glass.out, .fcard, .fcard:hover, .step, .stat:not(.accent), .explorer, .arch, .footer-card {
+  background-position: calc(var(--gx, 0px) - 28px) calc(var(--gy, 0px) - 28px), calc(var(--gx, 0px) - 28px) calc(var(--gy, 0px) - 28px), 0 0;
+}
