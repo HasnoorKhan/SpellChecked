@@ -1376,3 +1376,8 @@ html[data-theme="light"] .nav::after {
 .nav-inner { position: relative; z-index: 1; }
 .glass { --g-grid: linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px); }
 html[data-theme="light"] .glass { --g-grid: linear-gradient(rgba(67,56,202,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(67,56,202,.045) 1px, transparent 1px); }
+
+/* ---------- hover bloom: one colour everywhere ----------
+   The boxes used to paint their own white/lavender spot on top of the page bloom, so the colour
+   changed at a box edge. The boxes now just let the page bloom shine through their glass. */
+.glass, .fcard, .step, .stat, .explorer, .arch, .issue, .footer-card, .nav { --spot: transparent; }
