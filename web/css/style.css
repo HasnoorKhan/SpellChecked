@@ -1394,3 +1394,7 @@ html[data-theme="light"] .glass { --g-grid: linear-gradient(180deg, transparent 
 
 /* ---------- boxes with an inner grid must not move on hover (the lines would slide against the page grid) ---------- */
 .fcard:hover, .stat:hover, .step:hover, .glass:hover, .explorer:hover, .arch:hover, .footer-card:hover { transform: none; }
+
+/* ---------- soft grid lines in the top bar too ---------- */
+.nav::after { background-image: linear-gradient(180deg, transparent 23px, rgba(255,255,255,.1) 27.5px, rgba(255,255,255,.1) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.1) 27.5px, rgba(255,255,255,.1) 28.5px, transparent 33px); background-position: calc(var(--gx, 0px) - 28px) calc(var(--gy, 0px) - 28px); }
+html[data-theme="light"] .nav::after { background-image: linear-gradient(180deg, transparent 23px, rgba(67,56,202,.16) 27.5px, rgba(67,56,202,.16) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(67,56,202,.16) 27.5px, rgba(67,56,202,.16) 28.5px, transparent 33px); }
