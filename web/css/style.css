@@ -1429,3 +1429,14 @@ html.refract .nav {
   html.refract .nav::before { -webkit-backdrop-filter: url(#nav-refract) blur(4px) saturate(1.6) brightness(1.08); backdrop-filter: url(#nav-refract) blur(4px) saturate(1.6) brightness(1.08); }
   html.refract[data-theme] .nav-links { -webkit-backdrop-filter: url(#menu-refract) blur(14px) saturate(190%); backdrop-filter: url(#menu-refract) blur(14px) saturate(190%); }
 }
+
+/* ---------- phone menu looks exactly like the top bar: same fill, blur, colour boost and refraction ---------- */
+@media (max-width: 860px) {
+  html[data-theme] .nav-links, html[data-theme="light"] .nav-links {
+    background: var(--g-fill); border: 1px solid var(--g-border); box-shadow: var(--g-shadow);
+    -webkit-backdrop-filter: blur(4px) saturate(1.6) brightness(1.08); backdrop-filter: blur(4px) saturate(1.6) brightness(1.08);
+  }
+  html.refract[data-theme] .nav-links, html.refract[data-theme="light"] .nav-links {
+    -webkit-backdrop-filter: url(#menu-refract) blur(4px) saturate(1.6) brightness(1.08); backdrop-filter: url(#menu-refract) blur(4px) saturate(1.6) brightness(1.08);
+  }
+}

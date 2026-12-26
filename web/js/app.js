@@ -720,7 +720,7 @@
     }
     const nav = document.querySelector('.nav');
     track('.nav', 'navMap', 22, 16);
-    track('#navLinks', 'menuMap', 20, 14);
+    track('#navLinks', 'menuMap', 22, 16);
     document.documentElement.classList.add('refract');
   })();
 
