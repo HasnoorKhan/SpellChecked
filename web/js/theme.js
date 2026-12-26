@@ -51,8 +51,14 @@
   }
 
   btn.addEventListener('click', function () {
+    var prev = mode;
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
-    smooth(paint);
+    if (prev === 'auto' || mode === 'auto') {
+      // brief blank beat when going to or from Auto
+      btn.classList.add('blank');
+      setTimeout(function () { smooth(paint); }, 140);
+      setTimeout(function () { btn.classList.remove('blank'); }, 480);
+    } else smooth(paint);
     btn.classList.remove('spin'); if (mode !== 'auto') { void btn.offsetWidth; btn.classList.add('spin'); }
     try {
       if (mode === 'auto') localStorage.removeItem('theme');
