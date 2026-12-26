@@ -32,7 +32,7 @@
     root.dataset.theme = theme;
     root.dataset.themeMode = mode;
     btn.dataset.mode = mode;
-    if (useEl) useEl.setAttribute('href', INFO[mode].icon);
+    if (useEl) useEl.setAttribute('href', INFO[mode === 'auto' ? theme : mode].icon);
     if (labelEl) labelEl.textContent = INFO[mode].label;
     var text = 'Theme: ' + INFO[mode].name + '. Switch to ' + INFO[next].name + '.';
     btn.setAttribute('aria-label', text);
