@@ -1540,3 +1540,5 @@ html[data-theme="light"] .nav, html[data-theme="light"] .nav::before { backgroun
 .theme-switch.blank .ic, .theme-switch.blank .theme-label { opacity: 1; }
 .theme-switch.spin { animation: themePop .45s var(--ease); }
 @keyframes themeIcon { 0% { transform: rotate(-200deg) scale(.2); opacity: 0; } 60% { transform: rotate(15deg) scale(1.25); opacity: 1; } 100% { transform: rotate(0) scale(1); opacity: 1; } }
+.theme-switch.spin { animation: none !important; }
+.theme-switch, .theme-switch:active { transform-origin: center; }
