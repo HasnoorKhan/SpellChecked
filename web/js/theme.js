@@ -51,15 +51,9 @@
   }
 
   btn.addEventListener('click', function () {
-    var prev = mode;
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
-    if (mode === 'auto') {
-      // brief blank beat when going to or from Auto
-      btn.classList.add('blank');
-      setTimeout(function () { smooth(paint); }, 50);
-      setTimeout(function () { btn.classList.remove('blank'); }, 170);
-    } else smooth(paint);
-    btn.classList.remove('spin'); if (mode !== 'auto') requestAnimationFrame(function () { requestAnimationFrame(function () { btn.classList.add('spin'); }); });
+    smooth(paint);
+    btn.classList.remove('spin'); requestAnimationFrame(function () { requestAnimationFrame(function () { btn.classList.add('spin'); }); });
     try {
       if (mode === 'auto') localStorage.removeItem('theme');
       else localStorage.setItem('theme', mode);
