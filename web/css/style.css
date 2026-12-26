@@ -133,7 +133,7 @@ body { position: relative; }
 .trust .ic { color: var(--ok); width: 15px; height: 15px; }
 
 /* page-load entrance */
-.anim-up { opacity: 0; transform: translateY(18px); animation: up .8s var(--ease) forwards; animation-delay: var(--d, 0ms); }
+.anim-up { animation: up .8s var(--ease) backwards; animation-delay: var(--d, 0ms); }   /* no 'forwards' fill: a finished opacity animation would stay a backdrop root and stop the glass inside from blurring the page */
 @keyframes up { to { opacity: 1; transform: none; } }
 
 /* ---------- checker window ---------- */
@@ -1452,6 +1452,6 @@ html.refract .stat:not(.accent), html.refract .explorer, html.refract .arch, htm
 
 /* ---------- terminals: frosted header/footer are back; the grid behind them is blurred much more ---------- */
 html.refract .glass, html.refract .glass.out {
-  -webkit-backdrop-filter: blur(10px) saturate(1.6) brightness(1.08);
-  backdrop-filter: blur(10px) saturate(1.6) brightness(1.08);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6) brightness(1.08);
+  backdrop-filter: blur(12px) saturate(1.6) brightness(1.08);
 }
