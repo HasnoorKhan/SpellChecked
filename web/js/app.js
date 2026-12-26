@@ -680,8 +680,49 @@
     queue();
   })();
 
-  // SVG refraction inside backdrop-filter only works in Chromium; other browsers keep the plain blur
-  if (/Chrome\//.test(navigator.userAgent)) document.documentElement.classList.add('refract');
+  // Glass refraction: the page behind the top bar and the phone menu bends inwards along the whole rim.
+  // The displacement map is drawn per element at its real size (so the rim is the same width on every side)
+  // and needs SVG filters inside backdrop-filter, which only Chromium supports.
+  (function refraction() {
+    if (!/Chrome\//.test(navigator.userAgent)) return;
+    function makeMap(w, h, radius, rim) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'), img = ctx.createImageData(w, h), px = img.data;
+      const hw = w / 2, hh = h / 2, r = Math.min(radius, hw, hh);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const dx = x + .5 - hw, dy = y + .5 - hh, sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1;
+        const qx = Math.abs(dx) - (hw - r), qy = Math.abs(dy) - (hh - r);
+        let nx, ny, inside;
+        if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = sx * qx / l; ny = sy * qy / l; inside = r - l; }
+        else if (qx > qy) { nx = sx; ny = 0; inside = r - qx; }
+        else { nx = 0; ny = sy; inside = r - qy; }
+        const d = Math.max(inside, 0);
+        const m = Math.exp(-d / rim);                    // 1 at the edge, fading smoothly inwards
+        const i = (y * w + x) * 4;
+        px[i] = 128 - 127 * nx * m; px[i + 1] = 128 - 127 * ny * m; px[i + 2] = 128; px[i + 3] = 255;   // pull from the inside
+      }
+      ctx.putImageData(img, 0, 0);
+      return c.toDataURL();
+    }
+    function track(sel, imgId, radius, rim) {
+      const box = document.querySelector(sel), feImg = document.getElementById(imgId);
+      if (!box || !feImg) return;
+      let last = '';
+      const build = () => {
+        const w = Math.round(box.offsetWidth), h = Math.round(box.offsetHeight);
+        if (!w || !h || last === w + 'x' + h) return;
+        last = w + 'x' + h;
+        feImg.setAttribute('href', makeMap(w, h, radius, rim));
+      };
+      build();
+      if (window.ResizeObserver) new ResizeObserver(build).observe(box);
+      window.addEventListener('resize', build);
+    }
+    const nav = document.querySelector('.nav');
+    track('.nav', 'navMap', 22, 16);
+    track('#navLinks', 'menuMap', 20, 14);
+    document.documentElement.classList.add('refract');
+  })();
 
   /* ---------------------------------------------------------------- boot */
   renderIssues();

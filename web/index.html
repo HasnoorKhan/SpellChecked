@@ -37,10 +37,12 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <filter id="nav-refract" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
-    <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20x2%3D%221%22%20y1%3D%220%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22rgb%28255%2C128%2C128%29%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22rgb%281%2C128%2C128%29%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23g%29%22/%3E%3C/svg%3E" preserveAspectRatio="none" result="mx"/>
-    <feImage href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20x2%3D%220%22%20y1%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22rgb%28128%2C255%2C128%29%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22rgb%28128%2C1%2C128%29%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23g%29%22/%3E%3C/svg%3E" preserveAspectRatio="none" result="my"/>
-    <feDisplacementMap in="SourceGraphic" in2="mx" scale="70" xChannelSelector="R" yChannelSelector="G" result="dx"/>
-    <feDisplacementMap in="dx" in2="my" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+    <feImage id="navMap" href="" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="44" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="menu-refract" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+    <feImage id="menuMap" href="" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
 </svg>
 
