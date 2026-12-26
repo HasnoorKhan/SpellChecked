@@ -1489,3 +1489,13 @@ html[data-theme="dark"] body::after { background: radial-gradient(circle, rgba(2
 html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
   transition: background-color .5s ease, color .5s ease, border-color .5s ease, box-shadow .5s ease, fill .5s ease, stroke .5s ease !important;
 }
+
+/* same spotlight positions in light and dark */
+html[data-theme="light"] body {
+  background:
+    radial-gradient(40% 35% at 8% 78%,  rgba(110,231,183,.60), transparent 70%),
+    radial-gradient(38% 34% at 96% 52%, rgba(249,168,212,.60), transparent 70%),
+    radial-gradient(34% 30% at 62% 100%, rgba(253,186,116,.50), transparent 70%),
+    linear-gradient(180deg, #f7f8ff 0%, #edeffc 100%);
+  background-attachment: fixed;
+}
