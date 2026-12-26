@@ -4,7 +4,7 @@
    ========================================================================== */
 
 :root {
-  --bg: #07080d;
+  --bg: #000000;
   --bg-2: #0b0d14;
   --surface: #10121a;
   --surface-2: #151824;
@@ -1467,3 +1467,19 @@ html[data-theme="light"] .nav::after { background-image: linear-gradient(180deg,
 /* no grid lines anywhere */
 .bg-grid, .nav::after { display: none !important; }
 html[data-theme] :is(.glass, .glass.out, .fcard, .step, .stat, .explorer, .arch, .footer-card, .nav, .nav-links), html[data-theme] { --g-grid: linear-gradient(transparent, transparent), linear-gradient(transparent, transparent); }
+
+/* AMOLED black + richer colour in dark mode */
+html[data-theme="dark"] { --bg: #000; --bg-2: #000; --surface: #060609; --surface-2: #0b0b10; }
+html[data-theme="dark"] { background-color: #000; }
+html[data-theme="dark"] body { background: none; }
+html[data-theme="dark"] {
+  background-image:
+    radial-gradient(40% 35% at 8% 78%, rgba(20,184,166,.20), transparent 70%),
+    radial-gradient(38% 34% at 96% 52%, rgba(236,72,153,.18), transparent 70%),
+    radial-gradient(34% 30% at 62% 100%, rgba(251,146,60,.13), transparent 70%);
+  background-attachment: fixed;
+}
+html[data-theme="dark"] .glow-a { background: radial-gradient(circle, rgba(168,85,247,.62), transparent 70%); }
+html[data-theme="dark"] .glow-b { background: radial-gradient(circle, rgba(6,182,212,.50), transparent 68%); }
+html[data-theme="dark"] body::before { background: radial-gradient(circle, rgba(59,130,246,.72), transparent 70%); }
+html[data-theme="dark"] body::after { background: radial-gradient(circle, rgba(244,63,94,.46), transparent 70%); }

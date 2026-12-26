@@ -37,7 +37,7 @@
     var text = 'Theme: ' + INFO[mode].name + '. Switch to ' + INFO[next].name + '.';
     btn.setAttribute('aria-label', text);
     btn.setAttribute('title', text);
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5fc' : '#07080d');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5fc' : '#000000');
   }
 
   btn.addEventListener('click', function () {
