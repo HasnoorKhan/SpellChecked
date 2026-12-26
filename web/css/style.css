@@ -1503,3 +1503,31 @@ html[data-theme="light"] body {
 /* terminal header/footer: a nested backdrop blur only sees the box's own edge and made fringes – tint only */
 .glass > header, .glass > footer { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html[data-theme] .glass > header { border-radius: 0; }
+
+/* softer, less bright light theme */
+html[data-theme="light"] {
+  --bg: #e6e8f3; --bg-2: #dfe2f0;
+  --g-fill: linear-gradient(135deg, rgba(255,255,255,.52) 0%, rgba(255,255,255,.22) 48%, rgba(255,255,255,.40) 100%);
+  --g-fill-soft: linear-gradient(135deg, rgba(255,255,255,.40), rgba(255,255,255,.16) 55%, rgba(255,255,255,.30));
+}
+html[data-theme="light"] body {
+  background:
+    radial-gradient(40% 35% at 8% 78%,  rgba(80,200,160,.50), transparent 70%),
+    radial-gradient(38% 34% at 96% 52%, rgba(230,130,190,.50), transparent 70%),
+    radial-gradient(34% 30% at 62% 100%, rgba(240,160,90,.42), transparent 70%),
+    linear-gradient(180deg, #e9ebf6 0%, #dadef0 100%);
+  background-attachment: fixed;
+}
+html[data-theme="light"] .glass > header, html[data-theme="light"] .glass > footer { background: rgba(255,255,255,.18); }
+
+/* theme button animation */
+.theme-switch { transition: transform .25s var(--ease), background .25s, color .25s, box-shadow .25s; }
+.theme-switch .ic { transition: transform .5s var(--ease); }
+.theme-switch.spin .ic { animation: themeIcon .6s var(--ease); }
+.theme-switch.spin .theme-label { animation: themeLabel .45s var(--ease); }
+.theme-switch.spin { animation: themePop .45s var(--ease); }
+@keyframes themeIcon { 0% { transform: rotate(-200deg) scale(.2); opacity: 0; } 60% { transform: rotate(15deg) scale(1.25); opacity: 1; } 100% { transform: rotate(0) scale(1); } }
+@keyframes themeLabel { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes themePop { 40% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .theme-switch.spin, .theme-switch.spin .ic, .theme-switch.spin .theme-label { animation: none; } }
+html[data-theme="light"] .nav, html[data-theme="light"] .nav::before { background: linear-gradient(135deg, rgba(255,255,255,.50), rgba(255,255,255,.22) 55%, rgba(255,255,255,.38)); }

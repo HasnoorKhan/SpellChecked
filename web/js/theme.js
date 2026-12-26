@@ -53,6 +53,7 @@
   btn.addEventListener('click', function () {
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
     smooth(paint);
+    btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
     try {
       if (mode === 'auto') localStorage.removeItem('theme');
       else localStorage.setItem('theme', mode);
