@@ -1558,3 +1558,9 @@ html[data-theme="light"] .theme-switch:active {
   filter: brightness(.92);
 }
 @media (prefers-reduced-motion: reduce) { .theme-switch.spin { animation: none !important; } }
+
+/* no depth or bounce on the theme button */
+.theme-switch.spin { animation: none !important; }
+.theme-switch:active, html[data-theme="light"] .theme-switch:active { filter: none; }
+.theme-switch[data-mode="auto"]:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.18) !important; }
+.theme-switch[data-mode="light"]:active, .theme-switch[data-mode="dark"]:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px -6px rgba(99,102,241,.8) !important; }
