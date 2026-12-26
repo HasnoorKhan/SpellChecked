@@ -721,6 +721,8 @@
     const nav = document.querySelector('.nav');
     track('.nav', 'navMap', 22, 16);
     track('#navLinks', 'menuMap', 22, 16);
+    const bm = document.getElementById('boxMap');          // boxes come in many sizes: one shared, stretched map
+    if (bm) bm.setAttribute('href', makeMap(320, 320, 22, 14));
     document.documentElement.classList.add('refract');
   })();
 

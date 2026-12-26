@@ -1440,3 +1440,12 @@ html.refract .nav {
     -webkit-backdrop-filter: url(#menu-refract) blur(4px) saturate(1.6) brightness(1.08); backdrop-filter: url(#menu-refract) blur(4px) saturate(1.6) brightness(1.08);
   }
 }
+
+/* ---------- every glass box and the terminals look like the top bar / phone menu ----------
+   (Chromium) the page grid is seen through refracted, blurred glass instead of a second grid drawn inside the box */
+html.refract .glass, html.refract .glass.out, html.refract .fcard, html.refract .fcard:hover, html.refract .step,
+html.refract .stat:not(.accent), html.refract .explorer, html.refract .arch, html.refract .footer-card {
+  background-image: var(--g-fill); background-size: auto; background-position: 0 0;
+  -webkit-backdrop-filter: blur(4px) saturate(1.6) brightness(1.08);
+  backdrop-filter: blur(4px) saturate(1.6) brightness(1.08);
+}
