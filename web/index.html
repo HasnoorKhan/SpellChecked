@@ -437,7 +437,7 @@ html[data-theme="light"] #loader{background:#f3f4fb}
 <script>(function(){var L=document.getElementById('loader'),d=0,h=function(){if(d)return;d=1;requestAnimationFrame(function(){requestAnimationFrame(function(){L.classList.add('done');setTimeout(function(){L.remove()},600)})})};
 var p=[new Promise(function(r){document.readyState==='complete'?r():addEventListener('load',r)})];
 if(document.fonts&&document.fonts.ready)p.push(document.fonts.ready);
-Promise.all(p).then(function(){var t=0,w=function(){if(document.documentElement.classList.contains('grid-ready')||++t>40)h();else setTimeout(w,50)};w()});setTimeout(h,6000)})();</script>
+Promise.all(p).then(function(){var t=0,w=function(){if((document.documentElement.classList.contains('grid-ready')&&document.documentElement.classList.contains('glass-ready'))||++t>60)h();else setTimeout(w,50)};w()});setTimeout(h,6000)})();</script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
