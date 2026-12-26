@@ -721,8 +721,25 @@
     const nav = document.querySelector('.nav');
     track('.nav', 'navMap', 22, 16);
     track('#navLinks', 'menuMap', 22, 16);
-    const bm = document.getElementById('boxMap');          // boxes come in many sizes: one shared, stretched map
-    if (bm) bm.setAttribute('href', makeMap(320, 320, 22, 14));
+    // every glass box gets its own filter + rim map (drawn at quarter size and stretched, which is cheap and smooth)
+    const defs = document.querySelector('svg[aria-hidden="true"]');
+    let n = 0;
+    document.querySelectorAll('.glass, .fcard, .step, .stat:not(.accent), .explorer, .arch, .footer-card').forEach((box) => {
+      if (!defs) return;
+      const id = 'rf-' + (n++);
+      defs.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter>`);
+      const fe = defs.querySelector('#' + id + ' feImage');
+      let last = '';
+      const build = () => {
+        const w = box.offsetWidth, h = box.offsetHeight;
+        if (!w || !h || last === w + 'x' + h) return;
+        last = w + 'x' + h;
+        fe.setAttribute('href', makeMap(Math.max(4, Math.round(w / 4)), Math.max(4, Math.round(h / 4)), 5.5, 4));
+      };
+      build();
+      if (window.ResizeObserver) new ResizeObserver(build).observe(box);
+      box.style.setProperty('--rf', 'url(#' + id + ')');
+    });
     document.documentElement.classList.add('refract');
   })();
 
