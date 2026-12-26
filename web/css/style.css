@@ -1531,3 +1531,6 @@ html[data-theme="light"] .glass > header, html[data-theme="light"] .glass > foot
 @keyframes themePop { 40% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .theme-switch.spin, .theme-switch.spin .ic, .theme-switch.spin .theme-label { animation: none; } }
 html[data-theme="light"] .nav, html[data-theme="light"] .nav::before { background: linear-gradient(135deg, rgba(255,255,255,.50), rgba(255,255,255,.22) 55%, rgba(255,255,255,.38)); }
+.theme-switch { overflow: hidden; }
+.theme-switch.spin { animation: none; }
+@keyframes themeIcon { 0% { transform: rotate(-180deg) scale(.3); opacity: 0; } 100% { transform: rotate(0) scale(1); opacity: 1; } }
