@@ -40,9 +40,19 @@
     if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5fc' : '#000000');
   }
 
+  // Smooth change: cross-fade the whole page (View Transitions), else fade colours with CSS.
+  function smooth(fn) {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { fn(); return; }
+    if (document.startViewTransition) { document.startViewTransition(fn); return; }
+    root.classList.add('theme-fade');
+    fn();
+    setTimeout(function () { root.classList.remove('theme-fade'); }, 700);
+  }
+
   btn.addEventListener('click', function () {
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
-    paint();
+    smooth(paint);
     try {
       if (mode === 'auto') localStorage.removeItem('theme');
       else localStorage.setItem('theme', mode);
@@ -50,7 +60,7 @@
   });
 
   // follow the device while in Auto
-  function onSystemChange() { if (mode === 'auto') paint(); }
+  function onSystemChange() { if (mode === 'auto') smooth(paint); }
   if (query) {
     if (query.addEventListener) query.addEventListener('change', onSystemChange);
     else if (query.addListener) query.addListener(onSystemChange);

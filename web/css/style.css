@@ -1483,3 +1483,9 @@ html[data-theme="dark"] .glow-a { background: radial-gradient(circle, rgba(168,8
 html[data-theme="dark"] .glow-b { background: radial-gradient(circle, rgba(6,182,212,.50), transparent 68%); }
 html[data-theme="dark"] body::before { background: radial-gradient(circle, rgba(59,130,246,.72), transparent 70%); }
 html[data-theme="dark"] body::after { background: radial-gradient(circle, rgba(244,63,94,.46), transparent 70%); }
+
+/* smooth light <-> dark */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color .5s ease, color .5s ease, border-color .5s ease, box-shadow .5s ease, fill .5s ease, stroke .5s ease !important;
+}
