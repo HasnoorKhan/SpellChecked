@@ -1499,3 +1499,7 @@ html[data-theme="light"] body {
     linear-gradient(180deg, #f7f8ff 0%, #edeffc 100%);
   background-attachment: fixed;
 }
+
+/* terminal header/footer: a nested backdrop blur only sees the box's own edge and made fringes – tint only */
+.glass > header, .glass > footer { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-theme] .glass > header { border-radius: 0; }
