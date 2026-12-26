@@ -56,8 +56,8 @@
     if (prev === 'auto' || mode === 'auto') {
       // brief blank beat when going to or from Auto
       btn.classList.add('blank');
-      setTimeout(function () { smooth(paint); }, 140);
-      setTimeout(function () { btn.classList.remove('blank'); }, 480);
+      setTimeout(function () { smooth(paint); }, 50);
+      setTimeout(function () { btn.classList.remove('blank'); }, 170);
     } else smooth(paint);
     btn.classList.remove('spin'); if (mode !== 'auto') { void btn.offsetWidth; btn.classList.add('spin'); }
     try {
