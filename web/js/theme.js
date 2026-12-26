@@ -43,7 +43,7 @@
   // Smooth change: cross-fade the whole page (View Transitions), else fade colours with CSS.
   function smooth(fn) {
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { fn(); return; }
+    if (reduce || resolve(mode) === root.dataset.theme) { fn(); return; }
     if (document.startViewTransition) { document.startViewTransition(fn); return; }
     root.classList.add('theme-fade');
     fn();
@@ -59,7 +59,7 @@
       setTimeout(function () { smooth(paint); }, 50);
       setTimeout(function () { btn.classList.remove('blank'); }, 170);
     } else smooth(paint);
-    btn.classList.remove('spin'); if (mode !== 'auto') { void btn.offsetWidth; btn.classList.add('spin'); }
+    btn.classList.remove('spin'); if (mode !== 'auto') requestAnimationFrame(function () { requestAnimationFrame(function () { btn.classList.add('spin'); }); });
     try {
       if (mode === 'auto') localStorage.removeItem('theme');
       else localStorage.setItem('theme', mode);
