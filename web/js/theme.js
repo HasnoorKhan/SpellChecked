@@ -53,7 +53,7 @@
   btn.addEventListener('click', function () {
     var prev = mode;
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
-    if (prev === 'auto' || mode === 'auto') {
+    if (mode === 'auto') {
       // brief blank beat when going to or from Auto
       btn.classList.add('blank');
       setTimeout(function () { smooth(paint); }, 50);
