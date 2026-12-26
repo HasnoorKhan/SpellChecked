@@ -33,8 +33,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+<style>
+#loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#07080d;transition:opacity .45s ease,visibility .45s}
+html[data-theme="light"] #loader{background:#f3f4fb}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+#loader i{width:46px;height:46px;border-radius:50%;border:3px solid rgba(140,150,255,.22);border-top-color:#8b7bff;animation:ldspin .8s linear infinite}
+@keyframes ldspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#loader i{animation-duration:2s}}
+</style>
 </head>
 <body>
+<div id="loader" role="status" aria-label="Loading"><i></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <filter id="nav-refract" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
     <feImage id="navMap" href="" preserveAspectRatio="none" result="map"/>
@@ -425,6 +434,10 @@
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>
 <script src="js/theme.js"></script>
+<script>(function(){var L=document.getElementById('loader'),d=0,h=function(){if(d)return;d=1;requestAnimationFrame(function(){requestAnimationFrame(function(){L.classList.add('done');setTimeout(function(){L.remove()},600)})})};
+var p=[new Promise(function(r){document.readyState==='complete'?r():addEventListener('load',r)})];
+if(document.fonts&&document.fonts.ready)p.push(document.fonts.ready);
+Promise.all(p).then(function(){var t=0,w=function(){if(document.documentElement.classList.contains('grid-ready')||++t>40)h();else setTimeout(w,50)};w()});setTimeout(h,6000)})();</script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
