@@ -1463,3 +1463,7 @@ html[data-theme="light"] .glass, html[data-theme="light"] .fcard, html[data-them
 html[data-theme="light"] .explorer, html[data-theme="light"] .arch, html[data-theme="light"] .footer-card { --g-grid: linear-gradient(180deg, transparent 23px, rgba(67,56,202,.05) 27.5px, rgba(67,56,202,.05) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(67,56,202,.05) 27.5px, rgba(67,56,202,.05) 28.5px, transparent 33px); }
 .nav::after { background-image: linear-gradient(180deg, transparent 23px, rgba(255,255,255,.045) 27.5px, rgba(255,255,255,.045) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.045) 27.5px, rgba(255,255,255,.045) 28.5px, transparent 33px); }
 html[data-theme="light"] .nav::after { background-image: linear-gradient(180deg, transparent 23px, rgba(67,56,202,.08) 27.5px, rgba(67,56,202,.08) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(67,56,202,.08) 27.5px, rgba(67,56,202,.08) 28.5px, transparent 33px); }
+
+/* no grid lines anywhere */
+.bg-grid, .nav::after { display: none !important; }
+html[data-theme] :is(.glass, .glass.out, .fcard, .step, .stat, .explorer, .arch, .footer-card, .nav, .nav-links), html[data-theme] { --g-grid: linear-gradient(transparent, transparent), linear-gradient(transparent, transparent); }
