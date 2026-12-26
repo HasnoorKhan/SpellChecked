@@ -130,10 +130,6 @@
     }
   }
 
-  function setEditorText(text) {
-    replaceRange(0, el.editor.value.length, text);
-  }
-
   /* ---------------------------------------------------------- run a check */
   function setBusy(busy) {
     el.checkBtn.disabled = busy;
@@ -636,49 +632,6 @@
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { glow.classList.remove('on'); release(); });
   }
-
-  /* ------------------------------------------------ glass grid alignment
-     The glass boxes draw the same 56px grid as the page background (.bg-grid), which scrolls with the
-     page. Each box gets --gx / --gy = its position inside .bg-grid, so its lines continue the page grid.
-     Both move together while scrolling, so nothing has to be updated on scroll. */
-  (function alignGrid() {
-    const BOXES = '.glass, .fcard, .step, .stat:not(.accent), .explorer, .arch, .footer-card, .nav';
-    const grid = document.querySelector('.bg-grid');
-    if (!grid) return;
-    let queued = false;
-    function sync() {
-      queued = false;
-      const g = grid.getBoundingClientRect();
-      const d = window.devicePixelRatio || 1, snap = (v) => Math.round(v * d) / d;
-      const x0 = snap((g.width - 56) / 2); grid.style.backgroundPosition = x0 + 'px 0, ' + x0 + 'px 0';                     // the page grid is centred, so it is symmetrical on every screen
-      let aligned = 0;
-      document.querySelectorAll(BOXES).forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (!r.width) return;                            // hidden box: nothing to align yet
-        // ignore transforms (entrance animations, hover): the box ends up at its layout position, so align to that
-        let tx = 0, ty = 0;
-        for (let n = el; n && n !== document.body; n = n.parentElement) {
-          const t = getComputedStyle(n).transform;
-          if (t && t !== 'none') { const m = new DOMMatrix(t); tx += m.m41; ty += m.m42; }
-        }
-        const rl = r.left - tx, rt = r.top - ty;
-        el.style.setProperty('--gx', snap(x0 - (snap(rl - g.left) + el.clientLeft)) + 'px');
-        el.style.setProperty('--gy', snap(-(snap(rt - g.top) + el.clientTop)) + 'px');
-        aligned++;
-      });
-      if (aligned) document.documentElement.classList.add('grid-ready');   // grids inside boxes appear only once placed
-    }
-    function queue() { if (!queued) { queued = true; requestAnimationFrame(sync); } }
-    window.addEventListener('resize', queue);
-    window.addEventListener('scroll', queue, { passive: true });   // the sticky top bar moves over the page grid
-    document.addEventListener('transitionend', queue, true);
-    document.addEventListener('animationend', queue, true);
-    if (window.ResizeObserver) new ResizeObserver(queue).observe(document.body);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
-    window.addEventListener('load', queue);
-    sync();
-    queue();
-  })();
 
   // Glass refraction: the page behind the top bar and the phone menu bends inwards along the whole rim.
   // The displacement map is drawn per element at its real size (so the rim is the same width on every side)
