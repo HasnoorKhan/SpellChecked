@@ -723,7 +723,7 @@
     track('#navLinks', 'menuMap', 22, 16);
     // every glass box gets its own filter + rim map (drawn at quarter size and stretched, which is cheap and smooth)
     const defs = document.querySelector('svg[aria-hidden="true"]');
-    let n = 0;
+    let n = 0; const pending = []; let first = false;
     document.querySelectorAll('.glass, .fcard, .step, .stat:not(.accent), .explorer, .arch, .footer-card').forEach((box) => {
       if (!defs) return;
       const id = 'rf-' + (n++);
@@ -734,14 +734,17 @@
         const w = box.offsetWidth, h = box.offsetHeight;
         if (!w || !h || last === w + 'x' + h) return;
         last = w + 'x' + h;
-        fe.setAttribute('href', makeMap(Math.max(4, Math.round(w / 4)), Math.max(4, Math.round(h / 4)), 5.5, 4));
+        const url = makeMap(Math.max(4, Math.round(w / 4)), Math.max(4, Math.round(h / 4)), 5.5, 4);
+        fe.setAttribute('href', url);
+        if (!first) { const im = new Image(); im.src = url; pending.push(im.decode ? im.decode().catch(() => {}) : Promise.resolve()); }
       };
       build();
       if (window.ResizeObserver) new ResizeObserver(build).observe(box);
       box.style.setProperty('--rf', 'url(#' + id + ')');
     });
     document.documentElement.classList.add('refract');
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => document.documentElement.classList.add('glass-ready'), 250)));
+    first = true;
+    Promise.all(pending).then(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => document.documentElement.classList.add('glass-ready'), 600))));
   })();
 
   /* ---------------------------------------------------------------- boot */
