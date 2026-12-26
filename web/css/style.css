@@ -1445,7 +1445,8 @@ html.refract .nav {
    (Chromium) the page grid is seen through refracted, blurred glass instead of a second grid drawn inside the box */
 html.refract .glass, html.refract .glass.out, html.refract .fcard, html.refract .fcard:hover, html.refract .step,
 html.refract .stat:not(.accent), html.refract .explorer, html.refract .arch, html.refract .footer-card {
-  background-image: var(--g-fill); background-size: auto; background-position: 0 0;
+  background-image: var(--g-grid), var(--g-fill); background-size: 56px 56px, 56px 56px, auto;
+  background-position: calc(var(--gx, 0px) - 28px) calc(var(--gy, 0px) - 28px), calc(var(--gx, 0px) - 28px) calc(var(--gy, 0px) - 28px), 0 0;
   -webkit-backdrop-filter: blur(4px) saturate(1.6) brightness(1.08);
   backdrop-filter: blur(4px) saturate(1.6) brightness(1.08);
 }
@@ -1455,3 +1456,10 @@ html.refract .glass, html.refract .glass.out {
   -webkit-backdrop-filter: blur(12px) saturate(1.6) brightness(1.08);
   backdrop-filter: blur(12px) saturate(1.6) brightness(1.08);
 }
+
+/* ---------- the soft grid is back inside every box and the terminals (same strength), and a touch stronger in the top bar ---------- */
+.glass, .fcard, .step, .stat, .explorer, .arch, .footer-card { --g-grid: linear-gradient(180deg, transparent 23px, rgba(255,255,255,.024) 27.5px, rgba(255,255,255,.024) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.024) 27.5px, rgba(255,255,255,.024) 28.5px, transparent 33px); }
+html[data-theme="light"] .glass, html[data-theme="light"] .fcard, html[data-theme="light"] .step, html[data-theme="light"] .stat,
+html[data-theme="light"] .explorer, html[data-theme="light"] .arch, html[data-theme="light"] .footer-card { --g-grid: linear-gradient(180deg, transparent 23px, rgba(67,56,202,.05) 27.5px, rgba(67,56,202,.05) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(67,56,202,.05) 27.5px, rgba(67,56,202,.05) 28.5px, transparent 33px); }
+.nav::after { background-image: linear-gradient(180deg, transparent 23px, rgba(255,255,255,.045) 27.5px, rgba(255,255,255,.045) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.045) 27.5px, rgba(255,255,255,.045) 28.5px, transparent 33px); }
+html[data-theme="light"] .nav::after { background-image: linear-gradient(180deg, transparent 23px, rgba(67,56,202,.08) 27.5px, rgba(67,56,202,.08) 28.5px, transparent 33px), linear-gradient(90deg, transparent 23px, rgba(67,56,202,.08) 27.5px, rgba(67,56,202,.08) 28.5px, transparent 33px); }
