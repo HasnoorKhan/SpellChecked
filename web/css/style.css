@@ -1450,7 +1450,8 @@ html.refract .stat:not(.accent), html.refract .explorer, html.refract .arch, htm
   backdrop-filter: blur(4px) saturate(1.6) brightness(1.08);
 }
 
-/* ---------- terminals: same glass as every other box (no extra frosted bands in the header / footer) ---------- */
-.glass > header, .glass > footer, html[data-theme] .glass > header, html[data-theme] .glass > footer {
-  background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+/* ---------- terminals: frosted header/footer are back; the grid behind them is blurred much more ---------- */
+html.refract .glass, html.refract .glass.out {
+  -webkit-backdrop-filter: blur(10px) saturate(1.6) brightness(1.08);
+  backdrop-filter: blur(10px) saturate(1.6) brightness(1.08);
 }
