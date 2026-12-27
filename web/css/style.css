@@ -1236,3 +1236,4 @@ html button.theme-switch:not([disabled]):active { transform: none !important; }
 .theme-switch .ic { width: 16px; height: 16px; }
 .theme-switch .theme-label { text-align: left; display: block; }
 .theme-switch { justify-content: flex-start; }
+.doc[data-dissolving]:empty::before { color: transparent; }

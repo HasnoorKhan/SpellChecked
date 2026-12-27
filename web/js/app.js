@@ -621,8 +621,37 @@
     setTimeout(() => { if (!stopped) { box.classList.remove('assembling'); out.style.transition = 'opacity .38s ease'; out.style.opacity = '0'; } }, 800);   // real text fades in while the last particles settle
   }
 
+  // Clear Text also dissolves whatever is in the output terminal, with the same effect.
+  function dissolveOutput() {
+    const box = $('#fixedDoc');
+    if (assembling) { assembling.cancel(); assembling = null; }
+    if (REDUCED() || !box.textContent.trim()) return;
+    const br = box.getBoundingClientRect();
+    if (!br.width || !br.height) return;
+    const area = { left: br.left, top: br.top, right: br.left + box.clientWidth, bottom: br.top + box.clientHeight, width: box.clientWidth, height: box.clientHeight };
+    const ras = rasterText(box, area, 3000);
+    if (!ras.parts.length) return;
+    ras.parts.forEach((p) => { const ang = Math.random() * 6.283, sp = 14 + Math.random() * 60; p.vx = Math.cos(ang) * sp + 18; p.vy = Math.sin(ang) * sp - 22; p.d = p.nx * .4 + Math.random() * .15; });
+    const host = box.parentElement;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    const hr = host.getBoundingClientRect(), { out, c } = overlayCanvas(host, br.left - hr.left - host.clientLeft, br.top - hr.top - host.clientTop, ras);
+    box.dataset.dissolving = '1';   // keeps the empty-state hint hidden until the particles are gone
+    const u = 2 / ras.dpr;
+    animate(950, (t) => {
+      c.clearRect(0, 0, ras.w, ras.h);
+      for (const p of ras.parts) {
+        const k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = k * k;
+        if (k >= 1) continue;
+        c.globalAlpha = p.a * (1 - k); c.fillStyle = p.c;
+        c.fillRect(p.x + p.vx * e * 2, p.y + p.vy * e * 2, u + k * .8, u + k * .8);
+      }
+      c.globalAlpha = 1;
+    }, () => { out.remove(); delete box.dataset.dissolving; });
+  }
+
   el.clearBtn.addEventListener('click', () => {
     dissolveText();
+    dissolveOutput();
     let ok = false;
     if (!TOUCH) {                                     // on phones focusing the box would pop the keyboard up
       el.editor.focus();
