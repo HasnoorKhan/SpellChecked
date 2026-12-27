@@ -665,7 +665,25 @@
     }, () => { out.remove(); delete box.dataset.dissolving; });
   }
 
+  // Keeps a box at its current height while its text dissolves, then lets it shrink smoothly.
+  function holdHeight(node, ms) {
+    const h = node.offsetHeight;
+    node.style.minHeight = h + 'px';
+    setTimeout(() => {
+      node.style.minHeight = '';
+      const target = node.offsetHeight;
+      if (target >= h) return;
+      node.style.height = h + 'px'; node.style.overflow = 'hidden'; node.style.transition = 'height .35s ease';
+      requestAnimationFrame(() => { node.style.height = target + 'px'; });
+      setTimeout(() => { node.style.height = node.style.overflow = node.style.transition = ''; }, 380);
+    }, ms);
+  }
+
   el.clearBtn.addEventListener('click', () => {
+    if (!REDUCED() && (el.editor.value.trim() || $('#fixedDoc').textContent.trim())) {
+      holdHeight(el.editor.parentElement, 1000);
+      holdHeight($('#fixedDoc'), 1000);
+    }
     dissolveText();
     dissolveOutput();
     let ok = false;
