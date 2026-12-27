@@ -532,12 +532,13 @@
     for (let n = walker.nextNode(); n && drawn < maxChars; n = walker.nextNode()) {
       const cs = getComputedStyle(n.parentElement);
       g.fillStyle = cs.color; g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      g.textBaseline = 'alphabetic'; const fba = g.measureText('M').fontBoundingBoxAscent;
       for (let i = 0; i < n.length && drawn < maxChars; i++) {
         const ch = n.data[i]; if (!ch.trim()) continue;
         rng.setStart(n, i); rng.setEnd(n, i + 1);
         const r = rng.getBoundingClientRect();
         if (r.bottom < area.top || r.top > area.bottom || r.right < area.left || r.left > area.right) continue;
-        g.fillText(ch, r.left - area.left, r.top - area.top + r.height / 2 + 1); drawn++;
+        g.fillText(ch, r.left - area.left, r.top - area.top + fba); drawn++;
       }
     }
     const px = g.getImageData(0, 0, cv.width, cv.height).data, parts = [], step = 2;
@@ -597,7 +598,9 @@
     const ras = rasterText(box, area, 3000);
     if (!ras.parts.length) return;
     ras.parts.forEach((p) => { const ang = Math.random() * 6.283, r = 12 + Math.random() * 46; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r - 10; p.d = p.nx * .3 + Math.random() * .15; });
-    const host = box.parentElement, { out, c } = overlayCanvas(host, box.offsetLeft, box.offsetTop, ras);
+    const host = box.parentElement;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    const hr = host.getBoundingClientRect(), { out, c } = overlayCanvas(host, br.left - hr.left - host.clientLeft, br.top - hr.top - host.clientTop, ras);
     box.classList.add('assembling');
     const u = 2 / ras.dpr;
     let stopped = false;
@@ -612,7 +615,8 @@
         c.fillRect(p.x + p.sx * (1 - e) - (sz - u) / 2, p.y + p.sy * (1 - e) - (sz - u) / 2, sz, sz);
       }
       c.globalAlpha = 1;
-    }, () => { if (!stopped) { box.classList.remove('assembling'); out.style.transition = 'opacity .2s'; out.style.opacity = '0'; setTimeout(finish, 220); } });
+    }, () => { if (!stopped) setTimeout(finish, 380); });
+    setTimeout(() => { if (!stopped) { box.classList.remove('assembling'); out.style.transition = 'opacity .38s ease'; out.style.opacity = '0'; } }, 800);   // real text fades in while the last particles settle
   }
 
   el.clearBtn.addEventListener('click', () => {

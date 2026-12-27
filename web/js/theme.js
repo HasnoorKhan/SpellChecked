@@ -66,8 +66,9 @@
     var cs = getComputedStyle(btn), lcs = getComputedStyle(labelEl);
     var c = document.createElement('canvas'); c.width = Math.ceil(b.width * dpr); c.height = Math.ceil(b.height * dpr);
     var g = c.getContext('2d'); g.scale(dpr, dpr);
-    g.fillStyle = lcs.color; g.font = lcs.fontWeight + ' ' + lcs.fontSize + ' ' + lcs.fontFamily; g.textBaseline = 'middle';
-    g.fillText(labelEl.textContent, lb.left - b.left, lb.top - b.top + lb.height / 2 + 0.5);
+    g.fillStyle = lcs.color; g.font = lcs.fontWeight + ' ' + lcs.fontSize + ' ' + lcs.fontFamily; g.textBaseline = 'alphabetic';
+    var tm = g.measureText(labelEl.textContent);
+    g.fillText(labelEl.textContent, lb.left - b.left, lb.top - b.top + (lb.height - (tm.fontBoundingBoxAscent + tm.fontBoundingBoxDescent)) / 2 + tm.fontBoundingBoxAscent);
     var sym = textOnly ? null : document.querySelector(iconId), svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + cs.color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (sym ? sym.innerHTML : '') + '</svg>';
     return new Promise(function (res) {
       var img = new Image();
@@ -127,7 +128,7 @@
     }).catch(function () { paintBtn(); }).then(function () {
       // hand over to the real icon and text with a short cross-fade (no pop)
       btn.classList.remove('pfx', 'pfx-text'); if (pcv) pcv.style.opacity = '0';
-      setTimeout(function () { if (pctx) pctx.clearRect(0, 0, pcv.width, pcv.height); if (pcv) pcv.style.opacity = ''; pbusy = false; }, 200);
+      setTimeout(function () { if (pctx) pctx.clearRect(0, 0, pcv.width, pcv.height); if (pcv) pcv.style.opacity = ''; pbusy = false; }, 320);
     });
   }
 

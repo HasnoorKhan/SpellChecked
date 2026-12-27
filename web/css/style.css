@@ -1227,3 +1227,6 @@ html button.theme-switch:not([disabled]):active { transform: none !important; }
 .doc.assembling { color: transparent; }
 .doc.assembling > * { opacity: 0 !important; }
 .doc { transition: none; }
+.doc { transition: color .38s ease; }
+.doc > * { transition: opacity .38s ease; }
+.theme-particles { transition: opacity .3s ease; }
