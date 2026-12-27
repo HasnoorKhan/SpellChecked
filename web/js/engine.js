@@ -12,16 +12,18 @@
    The page tries the server first and falls back to WebAssembly.
    This file contains no spelling logic: it only moves text in and JSON out.
    ========================================================================== */
-const Engine = (() => {
+const EngineCore = (() => {
   'use strict';
 
   const MAX_BYTES = 4 * 1024 * 1024;          // same limit as the C server
   const USER_WORDS_KEY = 'spellcheck.userwords.v1';
 
+  let BASE = '';                              // inside the worker: the page's folder, so engine.wasm is found
   let mode = null;                            // 'server' | 'wasm'
   let wasm = null;                            // instance exports
   let wordCount = 0;
   let initPromise = null;
+  let savedWords = [];                        // inside the worker: handed over by the page (no localStorage here)
 
   const fail = (message) => { const e = new Error(message); e.fromServer = true; return e; };
 
@@ -61,7 +63,7 @@ const Engine = (() => {
   }
 
   async function loadWasm() {
-    const [wres, dres] = await Promise.all([fetch('engine.wasm'), fetch('dictionary.txt')]);
+    const [wres, dres] = await Promise.all([fetch(BASE + 'engine.wasm'), fetch(BASE + 'dictionary.txt')]);
     if (!wres.ok || !dres.ok) throw new Error('engine.wasm or dictionary.txt not found');
 
     const module = await WebAssembly.compile(await wres.arrayBuffer());
@@ -101,7 +103,7 @@ const Engine = (() => {
 
     // words the user added earlier ("Add to dictionary") live in this browser
     try {
-      const saved = JSON.parse(localStorage.getItem(USER_WORDS_KEY) || '[]');
+      const saved = typeof localStorage === 'undefined' ? savedWords : JSON.parse(localStorage.getItem(USER_WORDS_KEY) || '[]');
       for (const w of saved) addWordWasm(w);
     } catch (_) { /* storage unavailable */ }
     wordCount = wasm.engine_word_count();
@@ -155,7 +157,7 @@ const Engine = (() => {
     }
     const rc = addWordWasm(word);
     if (rc < 0) throw fail('That is not a valid word.');
-    if (persist) {
+    if (persist && typeof localStorage !== 'undefined') {
       try {
         const saved = JSON.parse(localStorage.getItem(USER_WORDS_KEY) || '[]');
         saved.push(word.toLowerCase());
@@ -176,5 +178,67 @@ const Engine = (() => {
     return JSON.parse(takeString(out));
   }
 
-  return { init, check, addWord, distance, get mode() { return mode; } };
+  return { init, check, addWord, distance, setBase(b) { BASE = b; }, setSaved(w) { savedWords = w; }, get mode() { return mode; } };
+})();
+
+/* ----------------------------------------------------------------------------
+   Where the engine runs.
+   - In a browser the C engine lives in a Web Worker, so loading the dictionary and checking
+     big texts never freezes the page (this matters on older phones).
+   - Without Worker support (or in Node, for the tests) it runs directly in this thread.
+   ---------------------------------------------------------------------------- */
+const Engine = (() => {
+  'use strict';
+  const inWorker = typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;
+
+  if (inWorker) {                                   // ---- worker side: answer the page's calls
+    self.onmessage = async (e) => {
+      const { id, op, args } = e.data;
+      try {
+        if (op === 'init') { EngineCore.setBase(args[0]); EngineCore.setSaved(args[1]); }
+        const value = op === 'init' ? await EngineCore.init() : await EngineCore[op](...args);
+        self.postMessage({ id, ok: true, value, mode: EngineCore.mode });
+      } catch (err) {
+        self.postMessage({ id, ok: false, message: err.message, fromServer: !!err.fromServer });
+      }
+    };
+    return null;
+  }
+
+  const SCRIPT = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : null;
+  if (typeof Worker === 'undefined' || !SCRIPT) return EngineCore;   // no worker: run in this thread
+
+  let worker = null, nextId = 1, mode = null, initPromise = null;
+  const pending = new Map();
+  function start() {
+    worker = new Worker(SCRIPT);
+    worker.onmessage = (e) => {
+      const m = e.data, p = pending.get(m.id); if (!p) return;
+      pending.delete(m.id);
+      if (m.mode) mode = m.mode;
+      if (m.ok) p.resolve(m.value); else { const err = new Error(m.message); err.fromServer = m.fromServer; p.reject(err); }
+    };
+    worker.onerror = () => { const fail = [...pending.values()]; pending.clear(); fail.forEach((p) => p.reject(new Error('The engine could not start.'))); };
+  }
+  function call(op, ...args) {
+    if (!worker) start();
+    return new Promise((resolve, reject) => { const id = nextId++; pending.set(id, { resolve, reject }); worker.postMessage({ id, op, args }); });
+  }
+  const KEY = 'spellcheck.userwords.v1';
+  const saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) { return []; } };
+
+  return {
+    init() {
+      if (!initPromise) { initPromise = call('init', location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''), saved()); initPromise.catch(() => { initPromise = null; }); }
+      return initPromise;
+    },
+    check: (text) => call('check', text),
+    async addWord(word, persist) {
+      const r = await call('addWord', word, false);
+      if (persist) { try { const list = saved(); list.push(word.toLowerCase()); localStorage.setItem(KEY, JSON.stringify(list)); } catch (_) { /* ignore */ } }
+      return r;
+    },
+    distance: (a, b) => call('distance', a, b),
+    get mode() { return mode; },
+  };
 })();
