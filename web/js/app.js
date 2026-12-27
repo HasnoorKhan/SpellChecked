@@ -353,6 +353,7 @@
       }
     });
     box.innerHTML = html + esc(r.tail);
+    assembleText(box);
 
     $('#wrongCount').textContent = nf.format(r.stats.errors);
     $('#rightCount').textContent = nf.format(r.stats.correct);
@@ -517,56 +518,101 @@
   el.checkBtn.addEventListener('click', () => { if (TOUCH) el.editor.blur(); runCheck(true); });
   el.fixAll.addEventListener('click', fixAll);
 
-  /* Clear Text: the text breaks into particles that drift away (same effect as the theme button). */
-  function dissolveText() {
-    if (!el.editor.value.trim() || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    const wrap = el.editor.parentElement, wr = wrap.getBoundingClientRect();
-    if (!wr.width || !wr.height) return;
+  /* ---- particle text effects (Clear Text dissolves, the output terminal assembles) ---- */
+  const REDUCED = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Draws the visible characters of `root` onto a canvas the size of `area` and returns them as coloured pixels.
+  function rasterText(root, area, maxChars) {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const cv = document.createElement('canvas');
-    cv.width = Math.ceil(wr.width * dpr); cv.height = Math.ceil(wr.height * dpr);
-    const g = cv.getContext('2d'); g.scale(dpr, dpr); g.textBaseline = 'middle';
-    const walker = document.createTreeWalker(el.backdrop, NodeFilter.SHOW_TEXT), rng = document.createRange();
+    cv.width = Math.ceil(area.width * dpr); cv.height = Math.ceil(area.height * dpr);
+    const g = cv.getContext('2d', { willReadFrequently: true }); g.scale(dpr, dpr); g.textBaseline = 'middle';
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), rng = document.createRange();
     let drawn = 0;
-    for (let n = walker.nextNode(); n && drawn < 2500; n = walker.nextNode()) {
+    for (let n = walker.nextNode(); n && drawn < maxChars; n = walker.nextNode()) {
       const cs = getComputedStyle(n.parentElement);
       g.fillStyle = cs.color; g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-      for (let i = 0; i < n.length && drawn < 2500; i++) {
+      for (let i = 0; i < n.length && drawn < maxChars; i++) {
         const ch = n.data[i]; if (!ch.trim()) continue;
         rng.setStart(n, i); rng.setEnd(n, i + 1);
         const r = rng.getBoundingClientRect();
-        if (r.bottom < wr.top || r.top > wr.bottom || r.right < wr.left || r.left > wr.right) continue;
-        g.fillText(ch, r.left - wr.left, r.top - wr.top + r.height / 2 + 1); drawn++;
+        if (r.bottom < area.top || r.top > area.bottom || r.right < area.left || r.left > area.right) continue;
+        g.fillText(ch, r.left - area.left, r.top - area.top + r.height / 2 + 1); drawn++;
       }
     }
-    const px = g.getImageData(0, 0, cv.width, cv.height).data, parts = [];
-    const step = 2;
+    const px = g.getImageData(0, 0, cv.width, cv.height).data, parts = [], step = 2;
     for (let y = 0; y < cv.height; y += step) for (let x = 0; x < cv.width; x += step) {
-      const a = px[(y * cv.width + x) * 4 + 3];
-      if (a > 70) {
-        const o = (y * cv.width + x) * 4, ang = Math.random() * 6.283, sp = 14 + Math.random() * 60;
-        parts.push({ x: x / dpr, y: y / dpr, c: 'rgb(' + px[o] + ',' + px[o + 1] + ',' + px[o + 2] + ')', a: a / 255, vx: Math.cos(ang) * sp + 18, vy: Math.sin(ang) * sp - 22, d: (x / cv.width) * .4 + Math.random() * .15 });
-      }
+      const o = (y * cv.width + x) * 4, a = px[o + 3];
+      if (a > 70) parts.push({ x: x / dpr, y: y / dpr, c: 'rgb(' + px[o] + ',' + px[o + 1] + ',' + px[o + 2] + ')', a: a / 255, nx: x / cv.width });
     }
-    if (!parts.length) return;
+    return { parts, dpr, w: area.width, h: area.height, cw: cv.width, ch: cv.height };
+  }
+
+  function overlayCanvas(host, left, top, ras) {
     const out = document.createElement('canvas');
-    out.width = cv.width; out.height = cv.height; out.className = 'dissolve';
-    out.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3';
-    wrap.appendChild(out); el.editor.classList.add('dissolving');   // keep the placeholder hidden until the particles are gone
-    const o2 = out.getContext('2d'); o2.scale(dpr, dpr);
-    const u = 2 / dpr, t0 = performance.now(), T = 950;
-    (function frame(now) {
-      const t = Math.min(1, (now - t0) / T);
-      o2.clearRect(0, 0, wr.width, wr.height);
-      for (const p of parts) {
+    out.width = ras.cw; out.height = ras.ch;
+    out.style.cssText = 'position:absolute;left:' + left + 'px;top:' + top + 'px;width:' + ras.w + 'px;height:' + ras.h + 'px;pointer-events:none;z-index:3';
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.appendChild(out);
+    const c = out.getContext('2d'); c.scale(ras.dpr, ras.dpr);
+    return { out, c };
+  }
+
+  function animate(ms, draw, done) {
+    const t0 = performance.now();
+    (function frame(now) { const t = Math.min(1, (now - t0) / ms); draw(t); if (t < 1) requestAnimationFrame(frame); else done(); })(t0);
+  }
+
+  // Clear Text: the text breaks into particles that drift away.
+  function dissolveText() {
+    if (!el.editor.value.trim() || REDUCED()) return;
+    const wrap = el.editor.parentElement, wr = wrap.getBoundingClientRect();
+    if (!wr.width || !wr.height) return;
+    const ras = rasterText(el.backdrop, wr, 2500);
+    if (!ras.parts.length) return;
+    ras.parts.forEach((p) => { const ang = Math.random() * 6.283, sp = 14 + Math.random() * 60; p.vx = Math.cos(ang) * sp + 18; p.vy = Math.sin(ang) * sp - 22; p.d = p.nx * .4 + Math.random() * .15; });
+    const { out, c } = overlayCanvas(wrap, 0, 0, ras);
+    el.editor.classList.add('dissolving');   // keep the placeholder hidden until the particles are gone
+    const u = 2 / ras.dpr;
+    animate(950, (t) => {
+      c.clearRect(0, 0, ras.w, ras.h);
+      for (const p of ras.parts) {
         const k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = k * k;
         if (k >= 1) continue;
-        o2.globalAlpha = p.a * (1 - k); o2.fillStyle = p.c;
-        o2.fillRect(p.x + p.vx * e * 2, p.y + p.vy * e * 2, u + k * .8, u + k * .8);
+        c.globalAlpha = p.a * (1 - k); c.fillStyle = p.c;
+        c.fillRect(p.x + p.vx * e * 2, p.y + p.vy * e * 2, u + k * .8, u + k * .8);
       }
-      o2.globalAlpha = 1;
-      if (t < 1) requestAnimationFrame(frame); else { out.remove(); el.editor.classList.remove('dissolving'); }
-    })(t0);
+      c.globalAlpha = 1;
+    }, () => { out.remove(); el.editor.classList.remove('dissolving'); });
+  }
+
+  // Output terminal: whenever the text appears or changes, it is rebuilt from particles.
+  let assembling = null;
+  function assembleText(box) {
+    if (assembling) { assembling.cancel(); assembling = null; }
+    if (REDUCED() || !box.textContent.trim()) return;
+    const br = box.getBoundingClientRect();
+    if (!br.width || !br.height) return;
+    const area = { left: br.left, top: br.top, right: br.left + box.clientWidth, bottom: br.top + box.clientHeight, width: box.clientWidth, height: box.clientHeight };
+    const ras = rasterText(box, area, 3000);
+    if (!ras.parts.length) return;
+    ras.parts.forEach((p) => { const ang = Math.random() * 6.283, r = 12 + Math.random() * 46; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r - 10; p.d = p.nx * .3 + Math.random() * .15; });
+    const host = box.parentElement, { out, c } = overlayCanvas(host, box.offsetLeft, box.offsetTop, ras);
+    box.classList.add('assembling');
+    const u = 2 / ras.dpr;
+    let stopped = false;
+    const finish = () => { out.remove(); box.classList.remove('assembling'); assembling = null; };
+    assembling = { cancel() { stopped = true; out.remove(); box.classList.remove('assembling'); } };
+    animate(950, (t) => {
+      if (stopped) return;
+      c.clearRect(0, 0, ras.w, ras.h);
+      for (const p of ras.parts) {
+        const k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = 1 - Math.pow(1 - k, 4), sz = u + (1 - e);
+        c.globalAlpha = p.a * Math.min(1, k * 2.5); c.fillStyle = p.c;
+        c.fillRect(p.x + p.sx * (1 - e) - (sz - u) / 2, p.y + p.sy * (1 - e) - (sz - u) / 2, sz, sz);
+      }
+      c.globalAlpha = 1;
+    }, () => { if (!stopped) { box.classList.remove('assembling'); out.style.transition = 'opacity .2s'; out.style.opacity = '0'; setTimeout(finish, 220); } });
   }
 
   el.clearBtn.addEventListener('click', () => {

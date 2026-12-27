@@ -132,6 +132,7 @@
   }
 
   btn.addEventListener('click', function () {
+    if (pbusy) return;   // ignore taps until the animation has finished and settled
     var before = useEl && useEl.getAttribute('href');
     mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
     smooth(paint);
@@ -149,6 +150,18 @@
     else if (query.addListener) query.addListener(onSystemChange);
   }
 
+  // the button keeps one size in every mode: as wide as its widest label
+  function lockSize() {
+    if (pbusy) return;
+    btn.style.minWidth = '';
+    var keep = labelEl.textContent, w = 0;
+    ORDER.forEach(function (m) { labelEl.textContent = INFO[m].label; w = Math.max(w, btn.getBoundingClientRect().width); });
+    labelEl.textContent = keep;
+    if (w > 0) btn.style.minWidth = Math.ceil(w) + 'px';
+  }
   paint();
   paintBtn();
+  lockSize();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(lockSize);
+  window.addEventListener('resize', lockSize);
 })();

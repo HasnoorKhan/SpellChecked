@@ -1224,3 +1224,6 @@ html button.theme-switch:not([disabled]):active { transform: none !important; }
 .theme-switch.pfx.pfx-text .ic { opacity: 1 !important; }
 #editor::placeholder { transition: color .35s ease; }
 #editor.dissolving::placeholder { color: transparent; transition: none; }
+.doc.assembling { color: transparent; }
+.doc.assembling > * { opacity: 0 !important; }
+.doc { transition: none; }
