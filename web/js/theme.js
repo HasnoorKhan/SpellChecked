@@ -67,9 +67,11 @@
     var c = document.createElement('canvas'); c.width = Math.ceil(b.width * dpr); c.height = Math.ceil(b.height * dpr);
     var g = c.getContext('2d'); g.scale(dpr, dpr);
     g.fillStyle = lcs.color; g.font = lcs.fontWeight + ' ' + lcs.fontSize + ' ' + lcs.fontFamily; g.textBaseline = 'alphabetic';
-    var tm = g.measureText(labelEl.textContent);
-    var tr = document.createRange(); tr.selectNodeContents(labelEl); var trect = tr.getBoundingClientRect();   // where the text itself starts (the label box may be wider)
-    g.fillText(labelEl.textContent, trect.left - b.left, lb.top - b.top + (lb.height - (tm.fontBoundingBoxAscent + tm.fontBoundingBoxDescent)) / 2 + tm.fontBoundingBoxAscent);
+    // the real baseline of the label, read from a zero-size probe sitting on it, then snapped to a device pixel like the browser does
+    var probe = document.createElement('i'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    labelEl.appendChild(probe); var base = probe.getBoundingClientRect().bottom; labelEl.removeChild(probe);
+    var baseY = Math.round((base - b.top) * dpr) / dpr, baseX = Math.round((lb.left - b.left) * dpr) / dpr;
+    g.fillText(labelEl.textContent, baseX, baseY);
     var sym = textOnly ? null : document.querySelector(iconId), svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + cs.color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (sym ? sym.innerHTML : '') + '</svg>';
     return new Promise(function (res) {
       var img = new Image();
@@ -86,6 +88,7 @@
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
   }
+  btn._sample = sample;   // used by the layout checks
   function ensureCanvas(w, h) {
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (!pcv) { pcv = document.createElement('canvas'); pcv.className = 'theme-particles'; pcv.setAttribute('aria-hidden', 'true'); btn.appendChild(pcv); pctx = pcv.getContext('2d'); }
@@ -116,13 +119,15 @@
         pctx.globalAlpha = 1;
       }).then(function () { paintBtn(); return sample(useEl.getAttribute('href'), textOnly); });
     }).then(function (nw) {
-      ensureCanvas(nw.w, nw.h);
-      nw.parts.forEach(function (p) { var ang = Math.random() * 6.283, r = 10 + Math.random() * 30; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r; p.d = Math.random() * .22; });
+      ensureCanvas(nw.w, nw.h); var D = Math.min(window.devicePixelRatio || 1, 3);
+      nw.parts.forEach(function (p) { var ang = Math.random() * 6.283, r = 10 + Math.random() * 30; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r; p.d = Math.random() * .2; });
       return run(760, function (t) {
         pctx.clearRect(0, 0, nw.w, nw.h); pctx.fillStyle = nw.color;
         nw.parts.forEach(function (p) {
-          var k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = 1 - Math.pow(1 - k, 4);
-          var sz = p.u + (1 - e); pctx.globalAlpha = p.a * Math.min(1, k * 2.5); pctx.fillRect(p.x + p.sx * (1 - e) - (sz - p.u) / 2, p.y + p.sy * (1 - e) - (sz - p.u) / 2, sz, sz);
+          var k = Math.max(0, Math.min(1, (t - p.d) / .78)), e = 1 - Math.pow(1 - k, 3);   // every particle has landed by 98% of the time: no slow crawling at the end
+          var sz = p.u + (1 - e), dd = 1, gx = p.x + p.sx * (1 - e) - (sz - p.u) / 2, gy = p.y + p.sy * (1 - e) - (sz - p.u) / 2;
+          if (dd) { gx = Math.round(gx * D) / D; gy = Math.round(gy * D) / D; }   // settled dots sit on whole device pixels (no shimmer)
+          pctx.globalAlpha = p.a * Math.min(1, k * 2.5); pctx.fillRect(gx, gy, sz, sz);
         });
         pctx.globalAlpha = 1;
       });

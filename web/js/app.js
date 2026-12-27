@@ -538,7 +538,7 @@
         rng.setStart(n, i); rng.setEnd(n, i + 1);
         const r = rng.getBoundingClientRect();
         if (r.bottom < area.top || r.top > area.bottom || r.right < area.left || r.left > area.right) continue;
-        g.fillText(ch, r.left - area.left, r.top - area.top + fba); drawn++;
+        g.fillText(ch, Math.round((r.left - area.left) * dpr) / dpr, Math.round((r.top - area.top + fba) * dpr) / dpr); drawn++;
       }
     }
     const px = g.getImageData(0, 0, cv.width, cv.height).data, parts = [], step = 2;
@@ -597,7 +597,7 @@
     const area = { left: br.left, top: br.top, right: br.left + box.clientWidth, bottom: br.top + box.clientHeight, width: box.clientWidth, height: box.clientHeight };
     const ras = rasterText(box, area, 3000);
     if (!ras.parts.length) return;
-    ras.parts.forEach((p) => { const ang = Math.random() * 6.283, r = 12 + Math.random() * 46; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r - 10; p.d = p.nx * .3 + Math.random() * .15; });
+    ras.parts.forEach((p) => { const ang = Math.random() * 6.283, r = 12 + Math.random() * 46; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r - 10; p.d = p.nx * .15 + Math.random() * .1; });
     const host = box.parentElement;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     const hr = host.getBoundingClientRect(), { out, c } = overlayCanvas(host, br.left - hr.left - host.clientLeft, br.top - hr.top - host.clientTop, ras);
@@ -610,9 +610,11 @@
       if (stopped) return;
       c.clearRect(0, 0, ras.w, ras.h);
       for (const p of ras.parts) {
-        const k = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = 1 - Math.pow(1 - k, 4), sz = u + (1 - e);
+        const k = Math.max(0, Math.min(1, (t - p.d) / .75)), e = 1 - Math.pow(1 - k, 3), sz = u + (1 - e);
+        let gx = p.x + p.sx * (1 - e) - (sz - u) / 2, gy = p.y + p.sy * (1 - e) - (sz - u) / 2;
+        { gx = Math.round(gx * ras.dpr) / ras.dpr; gy = Math.round(gy * ras.dpr) / ras.dpr; }   // settled dots sit on whole device pixels
         c.globalAlpha = p.a * Math.min(1, k * 2.5); c.fillStyle = p.c;
-        c.fillRect(p.x + p.sx * (1 - e) - (sz - u) / 2, p.y + p.sy * (1 - e) - (sz - u) / 2, sz, sz);
+        c.fillRect(gx, gy, sz, sz);
       }
       c.globalAlpha = 1;
     }, () => { if (!stopped) setTimeout(finish, 380); });
