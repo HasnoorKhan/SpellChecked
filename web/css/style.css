@@ -1157,7 +1157,7 @@ html[data-theme="light"] .glass > header, html[data-theme="light"] .glass > foot
 
 /* theme button animation */
 .theme-switch { transition: transform .25s var(--ease), background .25s, color .25s, box-shadow .25s; }
-.theme-switch .ic { transition: transform .5s var(--ease); will-change: transform; }
+.theme-switch .ic { transition: transform .5s var(--ease); }
 .theme-switch.spin .ic { animation: themeIcon .6s var(--ease); }
 .theme-switch.spin .theme-label { animation: themeLabel .45s var(--ease); }
 @keyframes themeIcon { 0% { transform: rotate(-200deg) scale(.2); opacity: 0; } 60% { transform: rotate(15deg) scale(1.25); opacity: 1; } 100% { transform: rotate(0) scale(1); } }
@@ -1230,3 +1230,9 @@ html button.theme-switch:not([disabled]):active { transform: none !important; }
 .doc { transition: color .38s ease; }
 .doc > * { transition: opacity .38s ease; }
 .theme-particles { transition: opacity .3s ease; }
+.theme-switch .theme-label { display: inline-block; text-align: center; }
+
+/* whole-pixel layout for the theme button (no sub-pixel text, no shift at hand-over) */
+.theme-switch .ic { width: 16px; height: 16px; }
+.theme-switch .theme-label { text-align: left; display: block; }
+.theme-switch { justify-content: flex-start; }

@@ -68,7 +68,8 @@
     var g = c.getContext('2d'); g.scale(dpr, dpr);
     g.fillStyle = lcs.color; g.font = lcs.fontWeight + ' ' + lcs.fontSize + ' ' + lcs.fontFamily; g.textBaseline = 'alphabetic';
     var tm = g.measureText(labelEl.textContent);
-    g.fillText(labelEl.textContent, lb.left - b.left, lb.top - b.top + (lb.height - (tm.fontBoundingBoxAscent + tm.fontBoundingBoxDescent)) / 2 + tm.fontBoundingBoxAscent);
+    var tr = document.createRange(); tr.selectNodeContents(labelEl); var trect = tr.getBoundingClientRect();   // where the text itself starts (the label box may be wider)
+    g.fillText(labelEl.textContent, trect.left - b.left, lb.top - b.top + (lb.height - (tm.fontBoundingBoxAscent + tm.fontBoundingBoxDescent)) / 2 + tm.fontBoundingBoxAscent);
     var sym = textOnly ? null : document.querySelector(iconId), svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + cs.color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (sym ? sym.innerHTML : '') + '</svg>';
     return new Promise(function (res) {
       var img = new Image();
@@ -151,14 +152,15 @@
     else if (query.addListener) query.addListener(onSystemChange);
   }
 
-  // the button keeps one size in every mode: as wide as its widest label
+  // one fixed size in every mode: the label box is as wide as the widest label, so the icon and text
+  // always sit on whole pixels and nothing shifts when the animation hands over to the real content
   function lockSize() {
     if (pbusy) return;
-    btn.style.minWidth = '';
+    btn.style.minWidth = ''; labelEl.style.minWidth = '';
     var keep = labelEl.textContent, w = 0;
-    ORDER.forEach(function (m) { labelEl.textContent = INFO[m].label; w = Math.max(w, btn.getBoundingClientRect().width); });
+    ORDER.forEach(function (m) { labelEl.textContent = INFO[m].label; w = Math.max(w, labelEl.getBoundingClientRect().width); });
     labelEl.textContent = keep;
-    if (w > 0) btn.style.minWidth = Math.ceil(w) + 'px';
+    if (w > 0) labelEl.style.minWidth = Math.ceil(w) + 'px';
   }
   paint();
   paintBtn();
