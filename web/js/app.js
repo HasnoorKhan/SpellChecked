@@ -255,7 +255,7 @@
     renderIssues();
     el.dash.hidden = true;
     ['wrongCount', 'rightCount', 'totalCount'].forEach((id) => { $('#' + id).textContent = '0'; });
-    $('#fixedDoc').innerHTML = '';
+    $('#fixedDoc').innerHTML = ''; $('#fixedDoc')._units = [];
     el.issues.classList.remove('stale');
     showHint('', false);
     setBusy(false);
@@ -338,13 +338,16 @@
     return r.segments.map((seg, i) => seg.pre + (state.picks[i] != null ? state.picks[i] : seg.word)).join('') + r.tail;
   }
 
+  // plain text -> escaped HTML with every word in its own span (so single words can be animated)
+  const words = (t) => esc(t).replace(/\S+/g, (w) => '<span class="w">' + w + '</span>');
+
   function renderOutput(flash = -1) {
     const r = state.result;
     const box = $('#fixedDoc');
-    if (!r) { box.innerHTML = ''; return; }
+    if (!r) { box.innerHTML = ''; box._units = []; return; }
     let html = '';
     r.segments.forEach((seg, i) => {
-      html += esc(seg.pre);
+      html += words(seg.pre);
       const pick = state.picks[i];
       if (pick != null) {
         html += `<span class="fixed${i === flash ? ' flash' : ''}" data-i="${i}" title="was: ${esc(seg.word)}">${esc(pick)}</span>`;
@@ -352,7 +355,7 @@
         html += `<span class="unfixed" data-i="${i}" title="no suggestion found">${esc(seg.word)}</span>`;
       }
     });
-    box.innerHTML = html + esc(r.tail);
+    box.innerHTML = html + words(r.tail);
     assembleText(box);
 
     $('#wrongCount').textContent = nf.format(r.stats.errors);
@@ -522,14 +525,17 @@
   const REDUCED = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Draws the visible characters of `root` onto a canvas the size of `area` and returns them as coloured pixels.
-  function rasterText(root, area, maxChars) {
+  function rasterText(roots, area, maxChars) {
+    roots = Array.isArray(roots) ? roots : [roots];
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const cv = document.createElement('canvas');
     cv.width = Math.ceil(area.width * dpr); cv.height = Math.ceil(area.height * dpr);
     const g = cv.getContext('2d', { willReadFrequently: true }); g.scale(dpr, dpr); g.textBaseline = 'middle';
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), rng = document.createRange();
+    const rng = document.createRange(), nodes = [];
+    roots.forEach((root) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) nodes.push(n); });
     let drawn = 0;
-    for (let n = walker.nextNode(); n && drawn < maxChars; n = walker.nextNode()) {
+    for (const n of nodes) {
+      if (drawn >= maxChars) break;
       const cs = getComputedStyle(n.parentElement);
       g.fillStyle = cs.color; g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
       g.textBaseline = 'alphabetic'; const fba = g.measureText('M').fontBoundingBoxAscent;
@@ -587,38 +593,48 @@
     }, () => { out.remove(); el.editor.classList.remove('dissolving'); });
   }
 
-  // Output terminal: whenever the text appears or changes, it is rebuilt from particles.
+  // Output terminal: words that are new or have moved are rebuilt from particles; unchanged words stay as they are.
   let assembling = null;
   function assembleText(box) {
     if (assembling) { assembling.cancel(); assembling = null; }
-    if (REDUCED() || !box.textContent.trim()) return;
-    const br = box.getBoundingClientRect();
-    if (!br.width || !br.height) return;
+    const units = [...box.querySelectorAll('.w, .fixed, .unfixed')].filter((u) => !u.closest('.fixed, .unfixed') || u.matches('.fixed, .unfixed'));
+    const br = box.getBoundingClientRect(), st = box.scrollTop;
+    const info = units.map((u) => { const r = u.getBoundingClientRect(); return { el: u, t: u.textContent, x: r.left - br.left, y: r.top - br.top + st }; });
+    const prev = (box._units || []).slice();
+    box._units = info.map((i) => ({ t: i.t, x: i.x, y: i.y }));
+    if (REDUCED() || !br.width || !br.height || !info.length) return;
+    const changed = info.filter((i) => {          // same word at the same place as before -> no animation
+      const k = prev.findIndex((p) => p.t === i.t && Math.abs(p.x - i.x) < 1 && Math.abs(p.y - i.y) < 1);
+      if (k < 0) return true; prev.splice(k, 1); return false;
+    });
+    if (!changed.length) return;
     const area = { left: br.left, top: br.top, right: br.left + box.clientWidth, bottom: br.top + box.clientHeight, width: box.clientWidth, height: box.clientHeight };
-    const ras = rasterText(box, area, 3000);
+    const hide = changed.map((i) => i.el);
+    const ras = rasterText(hide, area, 3000);
     if (!ras.parts.length) return;
     ras.parts.forEach((p) => { const ang = Math.random() * 6.283, r = 12 + Math.random() * 46; p.sx = Math.cos(ang) * r; p.sy = Math.sin(ang) * r - 10; p.d = p.nx * .15 + Math.random() * .1; });
     const host = box.parentElement;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     const hr = host.getBoundingClientRect(), { out, c } = overlayCanvas(host, br.left - hr.left - host.clientLeft, br.top - hr.top - host.clientTop, ras);
-    box.classList.add('assembling');
+    hide.forEach((e) => e.classList.add('wh'));   // new words stay invisible until their particles arrive
     const u = 2 / ras.dpr;
     let stopped = false;
-    const finish = () => { out.remove(); box.classList.remove('assembling'); assembling = null; };
-    assembling = { cancel() { stopped = true; out.remove(); box.classList.remove('assembling'); } };
+    const reveal = () => hide.forEach((e) => e.classList.remove('wh'));
+    const finish = () => { out.remove(); assembling = null; };
+    assembling = { cancel() { stopped = true; out.remove(); reveal(); } };
     animate(950, (t) => {
       if (stopped) return;
       c.clearRect(0, 0, ras.w, ras.h);
       for (const p of ras.parts) {
         const k = Math.max(0, Math.min(1, (t - p.d) / .75)), e = 1 - Math.pow(1 - k, 3), sz = u + (1 - e);
         let gx = p.x + p.sx * (1 - e) - (sz - u) / 2, gy = p.y + p.sy * (1 - e) - (sz - u) / 2;
-        { gx = Math.round(gx * ras.dpr) / ras.dpr; gy = Math.round(gy * ras.dpr) / ras.dpr; }   // settled dots sit on whole device pixels
+        gx = Math.round(gx * ras.dpr) / ras.dpr; gy = Math.round(gy * ras.dpr) / ras.dpr;
         c.globalAlpha = p.a * Math.min(1, k * 2.5); c.fillStyle = p.c;
         c.fillRect(gx, gy, sz, sz);
       }
       c.globalAlpha = 1;
     }, () => { if (!stopped) setTimeout(finish, 380); });
-    setTimeout(() => { if (!stopped) { box.classList.remove('assembling'); out.style.transition = 'opacity .38s ease'; out.style.opacity = '0'; } }, 800);   // real text fades in while the last particles settle
+    setTimeout(() => { if (!stopped) { reveal(); out.style.transition = 'opacity .38s ease'; out.style.opacity = '0'; } }, 800);
   }
 
   // Clear Text also dissolves whatever is in the output terminal, with the same effect.
