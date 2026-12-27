@@ -552,7 +552,7 @@
     const out = document.createElement('canvas');
     out.width = cv.width; out.height = cv.height; out.className = 'dissolve';
     out.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3';
-    wrap.appendChild(out);
+    wrap.appendChild(out); el.editor.classList.add('dissolving');   // keep the placeholder hidden until the particles are gone
     const o2 = out.getContext('2d'); o2.scale(dpr, dpr);
     const u = 2 / dpr, t0 = performance.now(), T = 950;
     (function frame(now) {
@@ -565,7 +565,7 @@
         o2.fillRect(p.x + p.vx * e * 2, p.y + p.vy * e * 2, u + k * .8, u + k * .8);
       }
       o2.globalAlpha = 1;
-      if (t < 1) requestAnimationFrame(frame); else out.remove();
+      if (t < 1) requestAnimationFrame(frame); else { out.remove(); el.editor.classList.remove('dissolving'); }
     })(t0);
   }
 
