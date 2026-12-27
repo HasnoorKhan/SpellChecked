@@ -671,11 +671,13 @@
     node.style.minHeight = h + 'px';
     setTimeout(() => {
       node.style.minHeight = '';
-      const target = node.offsetHeight;
-      if (target >= h) return;
-      node.style.height = h + 'px'; node.style.overflow = 'hidden'; node.style.transition = 'height .35s ease';
-      requestAnimationFrame(() => { node.style.height = target + 'px'; });
-      setTimeout(() => { node.style.height = node.style.overflow = node.style.transition = ''; }, 380);
+      const natural = node.offsetHeight, rest = getComputedStyle(node).minHeight;   // where it settles by itself
+      if (natural >= h) return;
+      node.style.minHeight = h + 'px';
+      void node.offsetHeight;                                   // start the transition from the old height
+      node.style.transition = 'min-height .7s cubic-bezier(.4, 0, .2, 1)';
+      node.style.minHeight = rest;
+      setTimeout(() => { node.style.minHeight = node.style.transition = ''; }, 740);
     }, ms);
   }
 
