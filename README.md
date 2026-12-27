@@ -317,9 +317,8 @@ spellchecked/
 └── web/                   the complete static website
     ├── index.html
     ├── css/style.css      dark and light themes, glass effects, responsive rules
-    ├── js/app.js          user interface only
+    ├── js/app.js          user interface and the theme button
     ├── js/engine.js       connects the page to the C engine (server or WebAssembly)
-    ├── js/theme.js        Auto / Light / Dark theme button
     ├── engine.wasm        the C engine compiled to WebAssembly
     ├── dictionary.txt     copy of ../dictionary.txt for the WebAssembly build
     └── favicon.svg

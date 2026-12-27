@@ -415,7 +415,6 @@ html[data-theme="light"] #loader{background:#f3f4fb}
 
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>
-<script src="js/theme.js"></script>
 <script>(function(){var L=document.getElementById('loader'),d=0,h=function(){if(d)return;d=1;requestAnimationFrame(function(){requestAnimationFrame(function(){L.classList.add('done');setTimeout(function(){L.remove()},600)})})};
 var p=[new Promise(function(r){document.readyState==='complete'?r():addEventListener('load',r)})];
 if(document.fonts&&document.fonts.ready)p.push(document.fonts.ready);
