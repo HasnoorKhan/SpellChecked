@@ -1192,6 +1192,7 @@ html button.theme-switch:not([disabled]):active { transform: none !important; }
 .theme-particles { position: absolute; pointer-events: none; inset: auto; left: calc(-1 * var(--tb, 1px)); top: calc(-1 * var(--tb, 1px)); }
 .theme-switch { position: relative; }
 .theme-switch.pfx .ic, .theme-switch.pfx .theme-label { opacity: 0 !important; transition: none !important; }
+.theme-switch.pfx.pfx-text .ic { opacity: 1 !important; }
 #editor::placeholder { transition: color .35s ease; }
 #editor.dissolving::placeholder { color: transparent; transition: none; }
 .theme-particles { transition: opacity .3s ease; }
