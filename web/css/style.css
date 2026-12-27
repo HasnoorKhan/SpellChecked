@@ -832,11 +832,11 @@ html[data-theme="light"] .glass .editor-wrap, html[data-theme="light"] .glass .d
 
 /* ---------- theme switch: one button, Auto -> Light -> Dark ---------- */
 .theme-switch {
-  margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
   padding: 7px 14px; border-radius: 14px; font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1.2;
   color: var(--muted); cursor: pointer;
   border: 1px solid var(--g-border); background: var(--g-fill-soft);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18); overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18); overflow: hidden; view-transition-name: themebtn;
 }
 .theme-switch:hover { color: var(--text); background: rgba(255,255,255,.08); }
 .theme-switch:focus-visible { outline: 2px solid var(--lav); outline-offset: 2px; }
@@ -1156,25 +1156,12 @@ html[data-theme="light"] body {
 html[data-theme="light"] .glass > header, html[data-theme="light"] .glass > footer { background: rgba(255,255,255,.18); }
 
 /* theme button animation */
-.theme-switch { transition: transform .25s var(--ease), background .25s, color .25s, box-shadow .25s; }
-.theme-switch .ic { transition: transform .5s var(--ease); }
-.theme-switch.spin .ic { animation: themeIcon .6s var(--ease); }
-.theme-switch.spin .theme-label { animation: themeLabel .45s var(--ease); }
-@keyframes themeIcon { 0% { transform: rotate(-200deg) scale(.2); opacity: 0; } 60% { transform: rotate(15deg) scale(1.25); opacity: 1; } 100% { transform: rotate(0) scale(1); } }
-@keyframes themeLabel { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
-@keyframes themePop { 40% { transform: scale(1.08); } }
-@media (prefers-reduced-motion: reduce) { .theme-switch.spin, .theme-switch.spin .ic, .theme-switch.spin .theme-label { animation: none; } }
+.theme-switch { transition: transform .25s var(--ease), background .25s, color .25s, box-shadow .25s; -webkit-tap-highlight-color: transparent; justify-content: flex-start; }
+.theme-switch .ic { transition: transform .5s var(--ease); width: 16px; height: 16px; }
 html[data-theme="light"] .nav, html[data-theme="light"] .nav::before { background: linear-gradient(135deg, rgba(255,255,255,.50), rgba(255,255,255,.22) 55%, rgba(255,255,255,.38)); }
-@keyframes themeIcon { 0% { transform: rotate(-180deg) scale(.3); opacity: 0; } 100% { transform: rotate(0) scale(1); opacity: 1; } }
-.theme-switch .ic, .theme-switch .theme-label { transition: opacity .08s ease, transform .5s var(--ease); }
-@keyframes themeIcon { 0% { transform: rotate(-200deg) scale(.2); opacity: 0; } 60% { transform: rotate(15deg) scale(1.25); opacity: 1; } 100% { transform: rotate(0) scale(1); opacity: 1; } }
 .theme-switch, .theme-switch:active { transform-origin: center; }
 
 /* depth effect instead of bounce: the button sinks in, then rises back */
-@keyframes themeDepth {
-  0%   { box-shadow: inset 0 3px 8px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.12); filter: brightness(.82); }
-  100% { filter: brightness(1); }
-}
 .theme-switch:active {
   box-shadow: inset 0 3px 8px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.12) !important;
   filter: brightness(.82);
@@ -1183,54 +1170,34 @@ html[data-theme="light"] .theme-switch:active {
   box-shadow: inset 0 3px 8px rgba(40,30,120,.35), inset 0 -1px 0 rgba(255,255,255,.6) !important;
   filter: brightness(.92);
 }
-@media (prefers-reduced-motion: reduce) { .theme-switch.spin { animation: none !important; } }
 
 /* no depth or bounce on the theme button */
-.theme-switch.spin { animation: none !important; }
-.theme-switch:active, html[data-theme="light"] .theme-switch:active { filter: none; }
-.theme-switch[data-mode="auto"]:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.18) !important; }
 .theme-switch[data-mode="light"]:active, .theme-switch[data-mode="dark"]:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px -6px rgba(99,102,241,.8) !important; }
 
 /* theme button: no press effect */
 .theme-switch:active, html[data-theme="light"] .theme-switch:active { transform: none !important; filter: none !important; }
 .theme-switch[data-mode="auto"]:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.18) !important; }
-.theme-switch { -webkit-tap-highlight-color: transparent; }
 html button.theme-switch:not([disabled]):active { transform: none !important; }
-.theme-switch.same-icon.spin .ic { animation: none !important; }
 
 /* every toggle: icon and label slide in */
-@keyframes themeSlide { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
-.theme-switch.spin .ic, .theme-switch.same-icon.spin .ic { animation: themeSlide .4s var(--ease) !important; }
-.theme-switch.spin .theme-label { animation: themeSlide .4s var(--ease) .04s backwards !important; }
-@media (prefers-reduced-motion: reduce) { .theme-switch.spin .ic, .theme-switch.spin .theme-label { animation: none !important; } }
 
 /* theme button: no motion, only a quick fade out / in of its icon and text */
 .theme-switch .ic, .theme-switch .theme-label { transition: opacity .12s ease !important; animation: none !important; }
-.theme-switch.fx .theme-label, .theme-switch.fx:not(.fx-text) .ic { opacity: 0; }
 
 /* identical button animation on every switch: the button is kept out of the page cross-fade */
-.theme-switch { view-transition-name: themebtn; }
 ::view-transition-group(themebtn), ::view-transition-old(themebtn), ::view-transition-new(themebtn) { animation: none; }
 ::view-transition-old(themebtn) { display: none; }
-.theme-switch.fx .ic, .theme-switch.fx .theme-label { opacity: 0; }
 
 /* particle swap on the theme button */
-.theme-particles { position: absolute; inset: 0; pointer-events: none; }
+.theme-particles { position: absolute; pointer-events: none; inset: auto; left: calc(-1 * var(--tb, 1px)); top: calc(-1 * var(--tb, 1px)); }
 .theme-switch { position: relative; }
 .theme-switch.pfx .ic, .theme-switch.pfx .theme-label { opacity: 0 !important; transition: none !important; }
-.theme-switch.fx .ic, .theme-switch.fx .theme-label { opacity: 1; }
-.theme-particles { transition: opacity .18s ease; }
-.theme-particles { inset: auto; left: calc(-1 * var(--tb, 1px)); top: calc(-1 * var(--tb, 1px)); }
-.theme-switch.pfx.pfx-text .ic { opacity: 1 !important; }
 #editor::placeholder { transition: color .35s ease; }
 #editor.dissolving::placeholder { color: transparent; transition: none; }
 .theme-particles { transition: opacity .3s ease; }
-.theme-switch .theme-label { display: inline-block; text-align: center; }
 
 /* whole-pixel layout for the theme button (no sub-pixel text, no shift at hand-over) */
-.theme-switch .ic { width: 16px; height: 16px; }
 .theme-switch .theme-label { text-align: left; display: block; }
-.theme-switch { justify-content: flex-start; }
 .doc[data-dissolving]:empty::before { color: transparent; }
 
 /* output words: new words wait invisible (no fade-out flash), then fade in as their particles land */

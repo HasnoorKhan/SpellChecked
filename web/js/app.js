@@ -118,18 +118,6 @@
     el.backdrop.innerHTML = html + '\u200b';
   }
 
-  /* Replace text[start,end) – uses execCommand so Ctrl+Z still works. */
-  function replaceRange(start, end, replacement) {
-    el.editor.focus({ preventScroll: true });
-    el.editor.setSelectionRange(start, end);
-    let ok = false;
-    try { ok = document.execCommand('insertText', false, replacement); } catch (_) { ok = false; }
-    if (!ok) {
-      el.editor.setRangeText(replacement, start, end, 'end');
-      el.editor.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-  }
-
   /* ---------------------------------------------------------- run a check */
   function setBusy(busy) {
     el.checkBtn.disabled = busy;
