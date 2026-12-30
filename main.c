@@ -64,6 +64,7 @@ static Dictionary g_dict;           /* shared by all request threads        */
 static int        g_base_words;     /* words that came from dictionary.txt  */
 static const char *g_dict_path = "dictionary.txt";
 static const char *g_web_root  = "web";
+static int         g_local_only = 1;    /* listening on this computer only    */
 
 /* ======================================================================= *
  *  Helpers
@@ -128,6 +129,8 @@ typedef struct {
     char   query[1536];
     char  *body;
     size_t body_len;
+    char    host[256];      /* Host header                        */
+    char    origin[256];    /* Origin header, set by browsers      */
 } Request;
 
 static int send_all(sock_t s, const char *buf, size_t len)
@@ -147,7 +150,7 @@ static void send_response(sock_t s, int status, const char *ctype,
                           const char *body, size_t blen, const char *cache)
 {
     const char *reason =
-        status == 200 ? "OK" : status == 400 ? "Bad Request" :
+        status == 200 ? "OK" : status == 400 ? "Bad Request" : status == 403 ? "Forbidden" :
         status == 404 ? "Not Found" : status == 405 ? "Method Not Allowed" :
         status == 413 ? "Payload Too Large" :
         status == 431 ? "Request Header Fields Too Large" : "Internal Server Error";
@@ -175,6 +178,13 @@ static void send_error(sock_t s, int status, const char *message)
     char json[320];
     snprintf(json, sizeof json, "{\"ok\":false,\"error\":\"%s\"}", message);
     send_json(s, status, json);
+}
+
+static void header_value(const char *p, char *out, size_t out_size)
+{
+    while (*p == ' ' || *p == '\t') p++;
+    size_t n = strcspn(p, " \t\r\n");
+    snprintf(out, out_size, "%.*s", (int)n, p);
 }
 
 /* Reads one HTTP request.  Returns 0 on success, an HTTP status code
@@ -214,12 +224,16 @@ static int read_request(sock_t s, Request *rq)
     }
     snprintf(rq->path, sizeof rq->path, "%s", target);
 
-    /* headers: we only care about Content-Length */
+    /* headers: Content-Length, plus Host and Origin for the API check */
     size_t content_length = 0;
     for (char *line = strstr(buf, "\r\n"); line && line < hdr_end; ) {
         line += 2;
         if (ci_prefix(line, "content-length:"))
             content_length = (size_t)strtoul(line + 15, NULL, 10);
+        else if (ci_prefix(line, "host:"))
+            header_value(line + 5, rq->host, sizeof rq->host);
+        else if (ci_prefix(line, "origin:"))
+            header_value(line + 7, rq->origin, sizeof rq->origin);
         line = strstr(line, "\r\n");
     }
     if (content_length > MAX_BODY) { free(buf); return 413; }
@@ -245,6 +259,30 @@ static int read_request(sock_t s, Request *rq)
 /* ======================================================================= *
  *  API routes
  * ======================================================================= */
+static int is_local_name(const char *host)
+{
+    const char *names[] = { "localhost", "127.0.0.1" };
+    for (int i = 0; i < 2; i++) {
+        size_t n = strlen(names[i]);
+        if (ci_prefix(host, names[i]) && (host[n] == '\0' || host[n] == ':'))
+            return 1;
+    }
+    return 0;
+}
+
+/* Stops other websites using the API through the visitor's browser.  A page
+ * may call it only from the address it was served from, and a local server
+ * also refuses other host names (which blocks DNS rebinding).  Tools such as
+ * curl send no Origin and keep working. */
+static int request_allowed(const Request *rq)
+{
+    if (g_local_only && !is_local_name(rq->host))
+        return 0;
+    if (rq->origin[0] == '\0')
+        return 1;
+    return strncmp(rq->origin, "http://", 7) == 0 && strcmp(rq->origin + 7, rq->host) == 0;
+}
+
 static void api_check(sock_t s, const Request *rq)
 {
     if (strcmp(rq->method, "POST") != 0) { send_error(s, 405, "Use POST."); return; }
@@ -385,7 +423,9 @@ static void handle_client(sock_t c)
     Request rq;
     int rc = read_request(c, &rq);
     if (rc == 0) {
-        if      (strcmp(rq.path, "/api/check") == 0)    api_check(c, &rq);
+        if (strncmp(rq.path, "/api/", 5) == 0 && !request_allowed(&rq))
+            send_error(c, 403, "Request from another site refused.");
+        else if (strcmp(rq.path, "/api/check") == 0)    api_check(c, &rq);
         else if (strcmp(rq.path, "/api/add") == 0)      api_add(c, &rq);
         else if (strcmp(rq.path, "/api/distance") == 0) api_distance(c, &rq);
         else if (strcmp(rq.path, "/api/info") == 0)     api_info(c);
@@ -574,5 +614,6 @@ int main(int argc, char **argv)
 
     printf("SpellChecked engine v%s - %d words loaded from %s\n",
            ENGINE_VERSION, g_base_words, g_dict_path);
+    g_local_only = strncmp(host, "127.", 4) == 0;
     return run_server(host, port);
 }
