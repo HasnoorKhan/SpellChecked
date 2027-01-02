@@ -646,6 +646,7 @@ body::after { width: clamp(240px, 30vw, 460px); height: clamp(240px, 30vw, 460px
 @media (max-width: 560px) {
   .footer-grid { grid-template-columns: 1fr; gap: 26px; }
   .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .fnote { display: block; }
   .to-top { margin: 0; padding-left: 0; }
 }
 
